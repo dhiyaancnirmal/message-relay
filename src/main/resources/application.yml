@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: message-relay
+  datasource:
+    url: jdbc:postgresql://localhost:15432/message_relay
+    username: message_relay
+    password: message_relay
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 18080
+
+message-relay:
+  mode: outbox
+  outbox:
+    workers: 2
+    batch-size: 10
+    poll-delay: 25ms
+    stale-claim-timeout: 5s
+    request-timeout: 500ms
+    max-attempts: 8
+    base-backoff: 100ms
+    max-backoff: 5s
+    jitter-ratio: 0.25
+  circuit-breaker:
+    enabled: true
+    failure-threshold: 3
+    open-duration: 2s
+  carrier:
+    enabled: true
+    poll-delay: 50ms
+    batch-size: 100
+    min-delay: 20ms
+    max-delay: 150ms
+    failure-rate: 0.05
+  rate-limit:
+    capacity: 200
+    refill-per-second: 100
