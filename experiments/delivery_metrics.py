@@ -102,20 +102,23 @@ def sqs_receive_count(queue_url: str, wait_seconds: int) -> int | None:
 def confirm_sqs_empty(settle_seconds: float, interval_seconds: float = 2.0) -> dict | None:
     """Confirms the run's queues are empty once no app is running, or None without SQS.
 
-    Call it after the app has stopped. SQS depth attributes are approximate, so one zero read proves
-    little. This waits out the visibility timeouts (a message received but never deleted becomes
-    visible again), requires every attribute read in that window to be zero, then long-polls each
-    queue and requires it to return nothing.
+    Call it after the app has stopped. SQS depth attributes are approximate and can lag the app's
+    last deletes by up to a minute, so one read proves little either way. This samples the depth
+    while it waits out that lag and the visibility timeouts (a message received but never deleted
+    becomes visible again). The queues count as empty when the final depth read of each is zero and
+    a long poll of each returns nothing. Earlier non-zero reads are kept as evidence.
     """
     queues = sqs_queues()
     if not queues:
         return None
     reads = 0
     nonzero_reads = []
+    final_depths: dict[str, dict | None] = {}
     deadline = time.monotonic() + settle_seconds
     while True:
         for name, url in queues.items():
             depth = sqs_queue_depth(url)
+            final_depths[name] = depth
             reads += 1
             if depth is None or depth["visible"] or depth["inFlight"]:
                 nonzero_reads.append({"at": utc_now().isoformat(), "queue": name, "depth": depth})
@@ -123,13 +126,16 @@ def confirm_sqs_empty(settle_seconds: float, interval_seconds: float = 2.0) -> d
             break
         time.sleep(interval_seconds)
     received = {name: sqs_receive_count(url, 10) for name, url in queues.items()}
+    final_zero = all(
+        depth is not None and depth["visible"] == 0 and depth["inFlight"] == 0 for depth in final_depths.values())
     return {
         "afterAppStopped": True,
         "settleSeconds": settle_seconds,
         "attributeReads": reads,
-        "nonZeroAttributeReads": nonzero_reads,
+        "nonZeroAttributeReadsWhileSettling": nonzero_reads,
+        "finalDepths": final_depths,
         "receivedByLongPoll": received,
-        "empty": not nonzero_reads and all(count == 0 for count in received.values()),
+        "empty": final_zero and all(count == 0 for count in received.values()),
     }
 
 

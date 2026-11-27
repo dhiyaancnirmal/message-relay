@@ -127,10 +127,11 @@ def main() -> int:
         # SQS runs end only when both queues are empty, so stranded or dead-lettered messages show up here.
         final_queues = wait_for_sqs_empty(60)
         # Then stop the app and confirm nothing comes back: a message received but not deleted when the
-        # app stopped reappears after its visibility timeout (30 s on the dead-letter queue).
+        # app stopped reappears after its visibility timeout (30 s on the dead-letter queue), and the
+        # depth attributes can lag the last deletes by about a minute.
         stop_app(app)
         app = None
-        confirmed_queues = confirm_sqs_empty(settle_seconds=40)
+        confirmed_queues = confirm_sqs_empty(settle_seconds=70)
         rows = read_jsonl(receiver_log)
         accepted_rows = [
             row

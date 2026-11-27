@@ -171,7 +171,7 @@ def main() -> int:
                 # Confirm the queues stay empty once the app has stopped (see confirm_sqs_empty).
                 stop_app(app)
                 app = None
-                confirmed_queues = confirm_sqs_empty(settle_seconds=40)
+                confirmed_queues = confirm_sqs_empty(settle_seconds=70)
                 metrics = extract_metrics(summary)
                 accepted = round(metrics["requests"] * (metrics["successfulCheckRate"] or 0))
                 backlog_path = RAW_DIR / f"performance-backlog-{mode}-{run_id}.jsonl"
