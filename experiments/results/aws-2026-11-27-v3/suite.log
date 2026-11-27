@@ -1,0 +1,6 @@
+performance outbox: 656.17 accepted/s, POST p99 42.27 ms, 653.49 delivered/s during load, accept-to-delivery p99 86.161 ms, drained 0.22168 s after load
+performance naive: 355.04 accepted/s, POST p99 44.07 ms, 354.03 delivered/s during load, accept-to-delivery p99 2.76 ms, drained 0.002095 s after load
+wrote ~/message-relay/experiments/results/aws-2026-11-27-v3/database/performance-post-messages.json
+performance done 2026-11-27T21:46:44Z
+crash correctness: 0 lost, 188 duplicate deliveries, 0 duplicates after receiver dedupe; wrote ~/message-relay/experiments/results/aws-2026-11-27-v3/database/crash-correctness.json
+crash done 2026-11-27T21:50:27Z
