@@ -1,0 +1,105 @@
+{
+  "comparison": null,
+  "experiment": "post-throughput-outbox-vs-naive",
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T20:34:48.650429+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ed4c02da6ff7747a6e3dfb354355b08a0811cbb9",
+    "javaVersion": "Picked up JAVA_TOOL_OPTIONS: -XX:StartFlightRecording=filename=~/profile/app-%p.jfr,settings=profile,dumponexit=true",
+    "loadAverage1m": 7.21,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T20:34:13.747113+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ed4c02da6ff7747a6e3dfb354355b08a0811cbb9",
+    "javaVersion": "Picked up JAVA_TOOL_OPTIONS: -XX:StartFlightRecording=filename=~/profile/app-%p.jfr,settings=profile,dumponexit=true",
+    "loadAverage1m": 0.69,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "method": {
+    "comparison": "transactional outbox versus synchronous webhooks in the POST request thread",
+    "freshDatabasePerMode": true,
+    "loadGenerator": "k6 k6 v1.8.3 (commit/58bbfd8e48, go1.26.11, linux/amd64)",
+    "measuredDuration": "20s",
+    "receiverDelayMs": 30,
+    "vus": 12,
+    "warmup": "5s"
+  },
+  "runId": "20261127T203413Z",
+  "runtimeSeconds": 35.238,
+  "scenarios": {
+    "outbox": {
+      "delivery": {
+        "acceptRatePerSecond": 699.5957537215867,
+        "acceptToDeliveryMs": {
+          "max": 2787.627,
+          "p50": 967.982,
+          "p90": 2631.5,
+          "p99": 2745.0899999999997
+        },
+        "acceptedRequests": 14054,
+        "allAcceptedEventsDelivered": true,
+        "backlogSamplesFile": "experiments/results/profile-scratch/raw/performance-backlog-outbox-20261127T203413Z.jsonl",
+        "deliveredAfterLoad": 2264,
+        "deliveredDuringLoad": 11790,
+        "deliveredDuringLoadPerSecond": 586.8958258415759,
+        "finalSqsQueues": null,
+        "loadWindow": {
+          "end": "2026-11-27T20:34:44.764095+00:00",
+          "seconds": 20.088744,
+          "start": "2026-11-27T20:34:24.675351+00:00"
+        },
+        "maxBacklog": 2333,
+        "secondsToDrainAfterLoad": 2.576177,
+        "sqsQueuesAfterAppStopped": null,
+        "uniqueEventsDelivered": 14054,
+        "warmupBacklogDrainedBeforeLoad": true
+      },
+      "duration": "20s",
+      "failedChecks": 0,
+      "failedRequestRate": 0,
+      "k6SummaryFile": "experiments/results/profile-scratch/performance-k6-outbox-summary.json",
+      "latencyMs": {
+        "avg": 16.85583273993165,
+        "max": 74.866387,
+        "min": 3.016173,
+        "p50": 15.3626505,
+        "p90": 27.54038470000001,
+        "p95": 32.11070865,
+        "p99": 42.256740829999934
+      },
+      "requests": 14054,
+      "successfulCheckRate": 1,
+      "throughputPerSecond": 702.0637411847212,
+      "vus": 12,
+      "warmup": "5s"
+    }
+  }
+}

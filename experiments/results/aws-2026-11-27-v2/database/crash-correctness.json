@@ -1,0 +1,73 @@
+{
+  "acceptedMessages": 400,
+  "duplicateDeliveries": 97,
+  "duplicatesAfterReceiverDedupe": 0,
+  "experiment": "crash-correctness",
+  "finalOutboxStats": {
+    "dead": 0,
+    "delivered": 400,
+    "pending": 0,
+    "processing": 0,
+    "published": 0
+  },
+  "finalSqsQueues": null,
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T20:00:51.050416+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ac0620436d6d1fd0b5583eee1f3b8975f7ec3b74",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 2.86,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T19:57:04.306633+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ac0620436d6d1fd0b5583eee1f3b8975f7ec3b74",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 0.64,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "invalidSignatures": 0,
+  "lostMessageIds": [],
+  "lostMessages": 0,
+  "method": {
+    "crashSignal": "SIGKILL",
+    "eventTypeMeasured": "message.accepted",
+    "forcedCrashes": 50,
+    "messagesPerCycle": 8,
+    "receiverLogsBeforeResponding": true,
+    "receiverResponseDelayMs": 50
+  },
+  "rawReceiverLogSha256": "9d2fbcf64b9e2657d220259f81991203e95ab3cbe26cf5c720c84a9582aef865",
+  "runId": "20261127T195704Z",
+  "runtimeSeconds": 226.745,
+  "truncatedOrMalformedPayloads": 0,
+  "uniqueEventIdsAtReceiver": 400,
+  "webhookDeliveriesAtReceiver": 497
+}

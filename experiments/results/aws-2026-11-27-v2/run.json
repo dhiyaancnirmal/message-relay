@@ -1,0 +1,67 @@
+{
+  "experiment": "aws-measurement-run-v2",
+  "date": "2026-11-27",
+  "purpose": "Re-measure on AWS after parallel delivery, the dead-letter drain and end-to-end delivery metrics; then find and fix the database transport falling behind at 12 VUs",
+  "region": "us-east-1",
+  "availabilityZone": "us-east-1a",
+  "instanceType": "c7a.xlarge",
+  "cpuModel": "AMD EPYC 9R14",
+  "logicalCores": 4,
+  "memoryTotalKiB": 7920968,
+  "amiId": "ami-000d209a4fc9822c4",
+  "operatingSystem": "Amazon Linux 2023.12.20261127",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS (Amazon Corretto)",
+  "servicesUsed": [
+    "Amazon SQS: message-relay-webhook-events with redrive to message-relay-webhook-dlq after 5 receives",
+    "AWS IAM: role, queue-access policy, attachment and instance profile, all named message-relay-*",
+    "Amazon EC2: one instance, its 30 GB gp3 root volume, a key pair and a security group allowing SSH from one /32"
+  ],
+  "tags": {"Project": "message-relay"},
+  "finalResults": {
+    "note": "The README reports these. Every directory records its own git commit in hardwareBefore.gitCommit.",
+    "databaseCrash": "database-batched/crash-correctness.json (e28fa58: batched delivery bookkeeping)",
+    "sqsCrash": "sqs-crash-recheck-2/crash-correctness.json (ed4c02d harness, ac06204 app; e28fa58 only refactored the SQS path's deliver() without changing its behavior)",
+    "databasePerformance": "final/database/performance-post-messages.json (1be4dee: 8 outbox workers)",
+    "sqsPerformance": "final/sqs/performance-post-messages.json (1be4dee)"
+  },
+  "earlierRunsKeptAsEvidence": {
+    "database/, sqs/": "First suite pass (ac06204, 4 outbox workers, per-event bookkeeping). SQS kept up; the database transport accepted 687/s and delivered 590/s.",
+    "database-sweep/": "Database transport at 10, 8, 6 and 4 VUs (ac06204 app). Accepts stayed at 638-688/s; only 4 VUs kept up (663/s accepted, 661/s delivered).",
+    "sqs-crash-recheck/": "SQS crash with the first post-stop queue check (565f0cd). It required every depth read to be zero; reads lagged the app's last deletes for about 11 s, then read zero, and a long poll returned nothing. The check was revised to judge the settled state (ed4c02d).",
+    "sqs-performance-recheck/": "SQS performance with the post-stop queue check (ed4c02d, 4 outbox workers).",
+    "database-batched/performance-post-messages.json": "Batched bookkeeping with 4 workers: delivered 731/s, but accepts rose to 941/s.",
+    "tuning/profile-scratch/": "Database outbox at 12 VUs with JFR enabled (ed4c02d). Summary: tuning/jfr-summaries/aws-database-12vus-before-batching.txt; CPU: tuning/profile-scratch/top.txt.",
+    "tuning/pool-scratch/": "Same run with SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE=20 and 40 (ed4c02d). Larger pools widened the gap.",
+    "tuning/worker-scratch/": "Batched bookkeeping (e28fa58) with MESSAGERELAY_OUTBOX_WORKERS edited to 8 and 16 in the harness for the run, then restored. 8 workers kept up and became the harness default in 1be4dee."
+  },
+  "rawReceiverLogs": "Gzipped (gzip -n). rawReceiverLogSha256 in crash results is the hash of the uncompressed file.",
+  "timeline": [
+    {"at": "2026-11-27T19:53:10Z", "event": "terraform apply, aws workspace, queues and IAM (5 resources)"},
+    {"at": "2026-11-27T19:54:48Z", "event": "Instance launched (4 more resources)"},
+    {"at": "2026-11-27T19:57:04Z", "event": "Suite: crash, database transport"},
+    {"at": "2026-11-27T20:00:52Z", "event": "Suite: crash, SQS transport"},
+    {"at": "2026-11-27T20:05:00Z", "event": "Suite: performance, database then SQS"},
+    {"at": "2026-11-27T20:08:23Z", "event": "Database VU sweep (10, 8, 6 VUs)"},
+    {"at": "2026-11-27T20:16:51Z", "event": "SQS crash recheck with post-stop queue check"},
+    {"at": "2026-11-27T20:22:01Z", "event": "Database at 4 VUs"},
+    {"at": "2026-11-27T20:23:48Z", "event": "SQS crash recheck with the revised check"},
+    {"at": "2026-11-27T20:30:03Z", "event": "SQS performance recheck"},
+    {"at": "2026-11-27T20:34:13Z", "event": "JFR profile and pool-size runs, database transport"},
+    {"at": "2026-11-27T20:37:00Z", "event": "Batched bookkeeping: database performance and crash"},
+    {"at": "2026-11-27T20:42:05Z", "event": "Worker-count runs (8, 16)"},
+    {"at": "2026-11-27T20:43:58Z", "event": "Final performance, database then SQS"},
+    {"at": "2026-11-27T20:49:18Z", "event": "Last run finished"},
+    {"at": "2026-11-27T20:50:30Z", "event": "terraform destroy terminated the instance"},
+    {"at": "2026-11-27T20:51:57Z", "event": "terraform destroy complete (9 resources)"}
+  ],
+  "teardownCheck": "experiments/results/aws-2026-11-27-v2/teardown-check.txt",
+  "costEstimateUsd": {
+    "method": "On-demand us-east-1 list prices times measured lifetimes; Cost Explorer was not queried",
+    "ec2Compute": 0.19,
+    "publicIpv4": 0.005,
+    "ebsVolume": 0.003,
+    "sqsRequests": 0.0,
+    "total": 0.2,
+    "notes": "c7a.xlarge at about $0.205/hour for 55.7 minutes (19:54:48Z to 20:50:30Z). SQS requests fell within the monthly free tier. With the first run (aws-2026-11-27, $0.25) the AWS total is about $0.45."
+  }
+}

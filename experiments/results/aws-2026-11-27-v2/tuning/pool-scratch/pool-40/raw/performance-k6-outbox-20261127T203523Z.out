@@ -1,0 +1,106 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: ~/message-relay/experiments/k6-post-messages.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 12 max VUs, 50s max duration (incl. graceful stop):
+              * default: 12 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 12/12 VUs, 524 complete and 0 interrupted iterations
+default   [   5% ] 12 VUs  01.0s/20s
+
+running (02.0s), 12/12 VUs, 1110 complete and 0 interrupted iterations
+default   [  10% ] 12 VUs  02.0s/20s
+
+running (03.0s), 12/12 VUs, 1758 complete and 0 interrupted iterations
+default   [  15% ] 12 VUs  03.0s/20s
+
+running (04.0s), 12/12 VUs, 2387 complete and 0 interrupted iterations
+default   [  20% ] 12 VUs  04.0s/20s
+
+running (05.0s), 12/12 VUs, 3048 complete and 0 interrupted iterations
+default   [  25% ] 12 VUs  05.0s/20s
+
+running (06.0s), 12/12 VUs, 3764 complete and 0 interrupted iterations
+default   [  30% ] 12 VUs  06.0s/20s
+
+running (07.0s), 12/12 VUs, 4505 complete and 0 interrupted iterations
+default   [  35% ] 12 VUs  07.0s/20s
+
+running (08.0s), 12/12 VUs, 5266 complete and 0 interrupted iterations
+default   [  40% ] 12 VUs  08.0s/20s
+
+running (09.0s), 12/12 VUs, 6050 complete and 0 interrupted iterations
+default   [  45% ] 12 VUs  09.0s/20s
+
+running (10.0s), 12/12 VUs, 6834 complete and 0 interrupted iterations
+default   [  50% ] 12 VUs  10.0s/20s
+
+running (11.0s), 12/12 VUs, 7609 complete and 0 interrupted iterations
+default   [  55% ] 12 VUs  11.0s/20s
+
+running (12.0s), 12/12 VUs, 8394 complete and 0 interrupted iterations
+default   [  60% ] 12 VUs  12.0s/20s
+
+running (13.0s), 12/12 VUs, 9228 complete and 0 interrupted iterations
+default   [  65% ] 12 VUs  13.0s/20s
+
+running (14.0s), 12/12 VUs, 10069 complete and 0 interrupted iterations
+default   [  70% ] 12 VUs  14.0s/20s
+
+running (15.0s), 12/12 VUs, 10901 complete and 0 interrupted iterations
+default   [  75% ] 12 VUs  15.0s/20s
+
+running (16.0s), 12/12 VUs, 11774 complete and 0 interrupted iterations
+default   [  80% ] 12 VUs  16.0s/20s
+
+running (17.0s), 12/12 VUs, 12628 complete and 0 interrupted iterations
+default   [  85% ] 12 VUs  17.0s/20s
+
+running (18.0s), 12/12 VUs, 13506 complete and 0 interrupted iterations
+default   [  90% ] 12 VUs  18.0s/20s
+
+running (19.0s), 12/12 VUs, 14401 complete and 0 interrupted iterations
+default   [  95% ] 12 VUs  19.0s/20s
+
+running (20.0s), 12/12 VUs, 15358 complete and 0 interrupted iterations
+default   [ 100% ] 12 VUs  20.0s/20s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 15379   768.425611/s
+    checks_succeeded...: 100.00% 15379 out of 15379
+    checks_failed......: 0.00%   0 out of 15379
+
+    ✓ message accepted
+
+    HTTP
+    http_req_duration..............: avg=15.35ms min=2.98ms med=14.59ms max=56.1ms  p(50)=14.59ms p(90)=22.26ms p(95)=25.3ms  p(99)=32.06ms count=15379
+      { expected_response:true }...: avg=15.35ms min=2.98ms med=14.59ms max=56.1ms  p(50)=14.59ms p(90)=22.26ms p(95)=25.3ms  p(99)=32.06ms count=15379
+    http_req_failed................: 0.00%  0 out of 15379
+    http_reqs......................: 15379  768.425611/s
+
+    EXECUTION
+    iteration_duration.............: avg=15.59ms min=3.39ms med=14.82ms max=56.22ms p(50)=14.82ms p(90)=22.51ms p(95)=25.58ms p(99)=32.71ms count=15379
+    iterations.....................: 15379  768.425611/s
+    vus............................: 12     min=12         max=12
+    vus_max........................: 12     min=12         max=12
+
+    NETWORK
+    data_received..................: 6.1 MB 303 kB/s
+    data_sent......................: 4.7 MB 234 kB/s
+
+
+
+
+running (20.0s), 00/12 VUs, 15379 complete and 0 interrupted iterations
+default ✓ [ 100% ] 12 VUs  20s

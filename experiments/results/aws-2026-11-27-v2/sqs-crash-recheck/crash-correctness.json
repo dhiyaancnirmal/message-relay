@@ -1,0 +1,146 @@
+{
+  "acceptedMessages": 400,
+  "duplicateDeliveries": 483,
+  "duplicatesAfterReceiverDedupe": 0,
+  "experiment": "crash-correctness",
+  "finalOutboxStats": {
+    "dead": 0,
+    "delivered": 400,
+    "pending": 0,
+    "processing": 0,
+    "published": 0
+  },
+  "finalSqsQueues": {
+    "depths": {
+      "deadLetter": {
+        "inFlight": 0,
+        "visible": 0
+      },
+      "events": {
+        "inFlight": 0,
+        "visible": 0
+      }
+    },
+    "empty": true,
+    "waitedSeconds": 0.716
+  },
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T20:21:56.454166+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "565f0cd083f2a627671df9fdad1acd121daae26d",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 1.35,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "sqs",
+    "sqsQueueName": "message-relay-webhook-events",
+    "sqsSettings": {
+      "PUBLISHEDSTALETIMEOUT": "15s",
+      "REGION": "us-east-1",
+      "VISIBILITYTIMEOUT": "5s"
+    }
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T20:16:51.514060+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "565f0cd083f2a627671df9fdad1acd121daae26d",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 0.04,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "sqs",
+    "sqsQueueName": "message-relay-webhook-events",
+    "sqsSettings": {
+      "PUBLISHEDSTALETIMEOUT": "15s",
+      "REGION": "us-east-1",
+      "VISIBILITYTIMEOUT": "5s"
+    }
+  },
+  "invalidSignatures": 0,
+  "lostMessageIds": [],
+  "lostMessages": 0,
+  "method": {
+    "crashSignal": "SIGKILL",
+    "eventTypeMeasured": "message.accepted",
+    "forcedCrashes": 50,
+    "messagesPerCycle": 8,
+    "receiverLogsBeforeResponding": true,
+    "receiverResponseDelayMs": 50
+  },
+  "rawReceiverLogSha256": "7bbf419be24c923cc1e886c03d8820feb7695c52a637b9e5e43d0dffd4a8c192",
+  "runId": "20261127T201651Z",
+  "runtimeSeconds": 304.938,
+  "sqsQueuesAfterAppStopped": {
+    "afterAppStopped": true,
+    "attributeReads": 32,
+    "empty": false,
+    "nonZeroAttributeReads": [
+      {
+        "at": "2026-11-27T20:20:57.865204+00:00",
+        "depth": {
+          "inFlight": 6,
+          "visible": 6
+        },
+        "queue": "events"
+      },
+      {
+        "at": "2026-11-27T20:20:58.205179+00:00",
+        "depth": {
+          "inFlight": 2,
+          "visible": 0
+        },
+        "queue": "deadLetter"
+      },
+      {
+        "at": "2026-11-27T20:21:00.538782+00:00",
+        "depth": {
+          "inFlight": 6,
+          "visible": 6
+        },
+        "queue": "events"
+      },
+      {
+        "at": "2026-11-27T20:21:00.872201+00:00",
+        "depth": {
+          "inFlight": 2,
+          "visible": 0
+        },
+        "queue": "deadLetter"
+      },
+      {
+        "at": "2026-11-27T20:21:08.910744+00:00",
+        "depth": {
+          "inFlight": 0,
+          "visible": 2
+        },
+        "queue": "deadLetter"
+      }
+    ],
+    "receivedByLongPoll": {
+      "deadLetter": 0,
+      "events": 0
+    },
+    "settleSeconds": 40
+  },
+  "truncatedOrMalformedPayloads": 0,
+  "uniqueEventIdsAtReceiver": 400,
+  "webhookDeliveriesAtReceiver": 883
+}

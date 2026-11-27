@@ -1,0 +1,14 @@
+{"capturedAt": "2026-11-27T19:57:03.884995+00:00", "phase": "before-database-crash", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T19:57:04.220015+00:00", "phase": "before-database-crash", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:00:52.178908+00:00", "phase": "before-sqs-crash", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:00:52.517830+00:00", "phase": "before-sqs-crash", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:04:58.955812+00:00", "phase": "after-sqs-crash", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:04:59.298544+00:00", "phase": "after-sqs-crash", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 1}
+{"capturedAt": "2026-11-27T20:04:59.647658+00:00", "phase": "before-database-performance", "queue": "events", "ApproximateNumberOfMessages": 13, "ApproximateNumberOfMessagesNotVisible": 9}
+{"capturedAt": "2026-11-27T20:04:59.988045+00:00", "phase": "before-database-performance", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 1}
+{"capturedAt": "2026-11-27T20:06:05.577335+00:00", "phase": "after-database-performance", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:06:05.913453+00:00", "phase": "after-database-performance", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:06:06.257294+00:00", "phase": "before-sqs-performance", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:06:06.602757+00:00", "phase": "before-sqs-performance", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:07:20.569116+00:00", "phase": "after-sqs-performance", "queue": "events", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}
+{"capturedAt": "2026-11-27T20:07:20.904390+00:00", "phase": "after-sqs-performance", "queue": "dlq", "ApproximateNumberOfMessages": 0, "ApproximateNumberOfMessagesNotVisible": 0}

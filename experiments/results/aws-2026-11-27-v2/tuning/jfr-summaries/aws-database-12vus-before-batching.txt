@@ -1,0 +1,43 @@
+== jdk.ThreadPark: total seconds by (thread kind, blocking frame)
+    487.91s   7023x HttpClient java.util.concurrent.SynchronousQueue$Transferer.xferLifo
+     60.91s     64x Catalina   jdk.internal.misc.Unsafe.park
+     59.54s   1227x tomcat     org.apache.tomcat.util.threads.TaskQueue.poll
+     47.68s   3369x tomcat     com.zaxxer.hikari.util.ConcurrentBag.borrow
+     41.57s   1617x dispatcher java.util.concurrent.FutureTask.awaitDone
+     34.16s    793x dispatcher java.util.concurrent.Semaphore.acquire
+     30.10s      2x HikariPool jdk.internal.misc.Unsafe.park
+     22.87s     33x Cleaner    jdk.internal.misc.Unsafe.park
+     21.71s   1073x VirtualThread jdk.internal.misc.Unsafe.park
+     13.46s    777x ForkJoinPool jdk.internal.misc.Unsafe.park
+      4.45s    149x HikariPool java.util.concurrent.LinkedBlockingQueue.poll
+      2.56s     12x tomcat     org.apache.tomcat.util.threads.TaskQueue.take
+== jdk.JavaMonitorEnter: total seconds by (thread kind, blocking frame)
+      0.01s      1x tomcat     sun.nio.ch.EPollSelectorImpl.clearInterrupt
+== jdk.SocketRead: total seconds by (thread kind, blocking frame)
+      0.67s     55x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.52s     27x tomcat     com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.39s     25x virtual    com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.25s     21x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.15s     11x virtual    com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.10s      5x dispatcher com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.07s      5x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.05s      4x virtual    com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.05s      4x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.02s      1x HikariPool com.zaxxer.hikari.util.DriverDataSource.getConnection
+== CPU samples by thread kind: {'tomcat': 1519, 'virtual': 479, 'HttpClient': 105, 'dispatcher': 65, 'main': 53, 'ForkJoinPool': 22, 'Read': 6, 'background': 4}
+== top CPU frames (leaf, nearest app frame):
+      26 sun.security.provider.SHA.implCompress0  <- io.github.dhiyaancnirmal.messagerelay.message.RelayMessage.<init>
+      17 sun.security.provider.SHA.implCompress0  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+      11 java.util.HashMap.getNode  <- None
+      11 java.util.HashMap.getNode  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      10 ch.qos.logback.classic.Logger.isDebugEnabled  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+       9 java.lang.invoke.Invokers.checkCustomized  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       8 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       8 org.apache.coyote.http11.Http11Processor.service  <- None
+       8 ch.qos.logback.classic.Logger.isDebugEnabled  <- None
+       7 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+       7 java.lang.Class.cast  <- None
+       7 java.util.concurrent.locks.AbstractQueuedSynchronizer.signalNext  <- None
+       7 org.springframework.web.servlet.mvc.method.annotation.AbstractMessageConverterMethodArgumentResolver.readWithMessageConverters  <- None
+       7 java.util.HashMap.getNode  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       7 java.lang.StringLatin1.compareToCI  <- io.github.dhiyaancnirmal.messagerelay.webhook.WebhookHttpClient.post

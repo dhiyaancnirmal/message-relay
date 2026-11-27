@@ -1,0 +1,153 @@
+{
+  "comparison": {
+    "p50LatencyRatioNaiveOverOutbox": 2.958342967018356,
+    "p99LatencyRatioNaiveOverOutbox": 1.4037187390173513,
+    "throughputRatioOutboxOverNaive": 2.714285620603325
+  },
+  "experiment": "post-throughput-outbox-vs-naive",
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T20:10:30.886233+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ac0620436d6d1fd0b5583eee1f3b8975f7ec3b74",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 6.36,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T20:09:27.628939+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-000d209a4fc9822c4",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "ac0620436d6d1fd0b5583eee1f3b8975f7ec3b74",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 6.23,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7920968,
+    "os": "Linux 6.18.62-127.181.amzn2023.x86_64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "method": {
+    "comparison": "transactional outbox versus synchronous webhooks in the POST request thread",
+    "freshDatabasePerMode": true,
+    "loadGenerator": "k6 k6 v1.8.3 (commit/58bbfd8e48, go1.26.11, linux/amd64)",
+    "measuredDuration": "20s",
+    "receiverDelayMs": 30,
+    "vus": 8,
+    "warmup": "5s"
+  },
+  "runId": "20261127T200927Z",
+  "runtimeSeconds": 63.314,
+  "scenarios": {
+    "naive": {
+      "delivery": {
+        "acceptRatePerSecond": 234.23964243828883,
+        "acceptToDeliveryMs": {
+          "max": 10.236,
+          "p50": 0.24000000000000002,
+          "p90": 0.5419999999999999,
+          "p99": 3.036
+        },
+        "acceptedRequests": 4705,
+        "allAcceptedEventsDelivered": true,
+        "backlogSamplesFile": "experiments/results/aws-2026-11-27-v2/database-sweep/vus-8/raw/performance-backlog-naive-20261127T200927Z.jsonl",
+        "deliveredAfterLoad": 0,
+        "deliveredDuringLoad": 4705,
+        "deliveredDuringLoadPerSecond": 234.23964243828883,
+        "finalSqsQueues": null,
+        "loadWindow": {
+          "end": "2026-11-27T20:10:29.876609+00:00",
+          "seconds": 20.086267,
+          "start": "2026-11-27T20:10:09.790342+00:00"
+        },
+        "maxBacklog": 0,
+        "secondsToDrainAfterLoad": 0.00217,
+        "uniqueEventsDelivered": 4705,
+        "warmupBacklogDrainedBeforeLoad": true
+      },
+      "duration": "20s",
+      "failedChecks": 0,
+      "failedRequestRate": 0,
+      "k6SummaryFile": "experiments/results/aws-2026-11-27-v2/database-sweep/vus-8/performance-k6-naive-summary.json",
+      "latencyMs": {
+        "avg": 33.94432124357068,
+        "max": 63.228339,
+        "min": 31.900093,
+        "p50": 33.241758,
+        "p90": 36.1147486,
+        "p95": 38.09900220000001,
+        "p99": 42.54831032
+      },
+      "requests": 4705,
+      "successfulCheckRate": 1,
+      "throughputPerSecond": 234.87836984138784,
+      "vus": 8,
+      "warmup": "5s"
+    },
+    "outbox": {
+      "delivery": {
+        "acceptRatePerSecond": 635.4300982820131,
+        "acceptToDeliveryMs": {
+          "max": 449.129,
+          "p50": 75.03500000000001,
+          "p90": 293.966,
+          "p99": 404.356
+        },
+        "acceptedRequests": 12760,
+        "allAcceptedEventsDelivered": true,
+        "backlogSamplesFile": "experiments/results/aws-2026-11-27-v2/database-sweep/vus-8/raw/performance-backlog-outbox-20261127T200927Z.jsonl",
+        "deliveredAfterLoad": 273,
+        "deliveredDuringLoad": 12487,
+        "deliveredDuringLoadPerSecond": 621.8350812889888,
+        "finalSqsQueues": null,
+        "loadWindow": {
+          "end": "2026-11-27T20:09:58.101261+00:00",
+          "seconds": 20.080887,
+          "start": "2026-11-27T20:09:38.020374+00:00"
+        },
+        "maxBacklog": 345,
+        "secondsToDrainAfterLoad": 0.437648,
+        "uniqueEventsDelivered": 12760,
+        "warmupBacklogDrainedBeforeLoad": true
+      },
+      "duration": "20s",
+      "failedChecks": 0,
+      "failedRequestRate": 0,
+      "k6SummaryFile": "experiments/results/aws-2026-11-27-v2/database-sweep/vus-8/performance-k6-outbox-summary.json",
+      "latencyMs": {
+        "avg": 12.325923044435758,
+        "max": 65.884238,
+        "min": 2.390787,
+        "p50": 11.236614,
+        "p90": 19.5501029,
+        "p95": 22.718327,
+        "p99": 30.31113651
+      },
+      "requests": 12760,
+      "successfulCheckRate": 1,
+      "throughputPerSecond": 637.5269818512287,
+      "vus": 8,
+      "warmup": "5s"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+crash correctness: 0 lost, 97 duplicate deliveries, 0 duplicates after receiver dedupe; wrote ~/message-relay/experiments/results/aws-2026-11-27-v2/database/crash-correctness.json
+crash correctness: 0 lost, 449 duplicate deliveries, 0 duplicates after receiver dedupe; wrote ~/message-relay/experiments/results/aws-2026-11-27-v2/sqs/crash-correctness.json
+performance outbox: 689.70 accepted/s, POST p99 43.07 ms, 590.15 delivered/s during load, accept-to-delivery p99 2442.55 ms, drained 2.140556 s after load
+performance naive: 352.91 accepted/s, POST p99 43.79 ms, 351.99 delivered/s during load, accept-to-delivery p99 2.771 ms, drained 0.002049 s after load
+wrote ~/message-relay/experiments/results/aws-2026-11-27-v2/database/performance-post-messages.json
+performance outbox: 399.94 accepted/s, POST p99 84.39 ms, 397.26 delivered/s during load, accept-to-delivery p99 256.592 ms, drained 0.231473 s after load
+performance naive: 347.86 accepted/s, POST p99 46.62 ms, 346.78 delivered/s during load, accept-to-delivery p99 3.9569999999999994 ms, drained 0.003203 s after load
+wrote ~/message-relay/experiments/results/aws-2026-11-27-v2/sqs/performance-post-messages.json

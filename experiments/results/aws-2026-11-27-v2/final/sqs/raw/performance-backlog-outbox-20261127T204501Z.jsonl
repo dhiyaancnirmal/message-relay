@@ -1,0 +1,15 @@
+{"at": "2026-11-27T20:45:12.446607+00:00", "backlog": 0, "pending": 0, "processing": 0, "published": 0, "delivered": 1128, "dead": 0, "sqs": {"visible": 0, "inFlight": 0}}
+{"at": "2026-11-27T20:45:13.853410+00:00", "backlog": 60, "pending": 6, "processing": 11, "published": 43, "delivered": 1462, "dead": 0, "sqs": {"visible": 2, "inFlight": 51}}
+{"at": "2026-11-27T20:45:15.794187+00:00", "backlog": 57, "pending": 3, "processing": 15, "published": 39, "delivered": 2041, "dead": 0, "sqs": {"visible": 3, "inFlight": 57}}
+{"at": "2026-11-27T20:45:17.422801+00:00", "backlog": 47, "pending": 2, "processing": 13, "published": 32, "delivered": 2583, "dead": 0, "sqs": {"visible": 2, "inFlight": 58}}
+{"at": "2026-11-27T20:45:19.009290+00:00", "backlog": 59, "pending": 9, "processing": 26, "published": 24, "delivered": 3128, "dead": 0, "sqs": {"visible": 3, "inFlight": 57}}
+{"at": "2026-11-27T20:45:20.518545+00:00", "backlog": 46, "pending": 2, "processing": 7, "published": 37, "delivered": 3662, "dead": 0, "sqs": {"visible": 0, "inFlight": 0}}
+{"at": "2026-11-27T20:45:22.076729+00:00", "backlog": 53, "pending": 4, "processing": 11, "published": 38, "delivered": 4219, "dead": 0, "sqs": {"visible": 3, "inFlight": 57}}
+{"at": "2026-11-27T20:45:23.531645+00:00", "backlog": 58, "pending": 2, "processing": 19, "published": 37, "delivered": 4755, "dead": 0, "sqs": {"visible": 3, "inFlight": 57}}
+{"at": "2026-11-27T20:45:24.864178+00:00", "backlog": 65, "pending": 6, "processing": 19, "published": 40, "delivered": 5244, "dead": 0, "sqs": {"visible": 2, "inFlight": 51}}
+{"at": "2026-11-27T20:45:26.107355+00:00", "backlog": 53, "pending": 6, "processing": 13, "published": 34, "delivered": 5720, "dead": 0, "sqs": {"visible": 0, "inFlight": 50}}
+{"at": "2026-11-27T20:45:27.356334+00:00", "backlog": 38, "pending": 9, "processing": 10, "published": 19, "delivered": 6181, "dead": 0, "sqs": {"visible": 0, "inFlight": 43}}
+{"at": "2026-11-27T20:45:28.625422+00:00", "backlog": 59, "pending": 5, "processing": 23, "published": 31, "delivered": 6654, "dead": 0, "sqs": {"visible": 4, "inFlight": 30}}
+{"at": "2026-11-27T20:45:29.894583+00:00", "backlog": 53, "pending": 8, "processing": 19, "published": 26, "delivered": 7152, "dead": 0, "sqs": {"visible": 0, "inFlight": 50}}
+{"at": "2026-11-27T20:45:31.104323+00:00", "backlog": 52, "pending": 3, "processing": 8, "published": 41, "delivered": 7610, "dead": 0, "sqs": {"visible": 2, "inFlight": 58}}
+{"at": "2026-11-27T20:45:32.464989+00:00", "backlog": 40, "pending": 2, "processing": 8, "published": 30, "delivered": 8130, "dead": 0, "sqs": {"visible": 0, "inFlight": 43}}
