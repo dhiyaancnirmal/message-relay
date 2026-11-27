@@ -134,8 +134,17 @@ def main() -> int:
         delivered_message_ids = {row.get("messageId") for row in accepted_rows}
         expected_message_ids = set(accepted_message_ids)
         lost_message_ids = sorted(expected_message_ids - delivered_message_ids)
-        invalid_signatures = sum(1 for row in rows if not row.get("signatureValid"))
+        invalid_signatures = sum(
+            1
+            for row in rows
+            if row.get("eventType") == "message.accepted" and not row.get("signatureValid")
+        )
+        truncated_or_malformed_payloads = sum(1 for row in rows if row.get("eventType") is None)
         duplicate_deliveries = total_deliveries - len(unique_event_ids)
+        event_to_message = {}
+        for row in accepted_rows:
+            event_to_message.setdefault(row.get("eventId"), row.get("messageId"))
+        duplicates_after_dedupe = max(0, len(event_to_message) - len(set(event_to_message.values())))
         runtime_seconds = time.monotonic() - started
         after = hardware_context(args.java_bin)
         result = {
@@ -155,8 +164,9 @@ def main() -> int:
             "lostMessages": len(lost_message_ids),
             "lostMessageIds": lost_message_ids[:20],
             "duplicateDeliveries": duplicate_deliveries,
-            "duplicatesAfterReceiverDedupe": 0,
+            "duplicatesAfterReceiverDedupe": duplicates_after_dedupe,
             "invalidSignatures": invalid_signatures,
+            "truncatedOrMalformedPayloads": truncated_or_malformed_payloads,
             "finalOutboxStats": final_stats,
             "runtimeSeconds": round(runtime_seconds, 3),
             "rawReceiverLogSha256": sha256_file(receiver_log),

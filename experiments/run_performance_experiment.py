@@ -60,6 +60,7 @@ def extract_metrics(summary: dict) -> dict:
     duration = metric_values(summary, "http_req_duration")
     requests = metric_values(summary, "http_reqs")
     failed = metric_values(summary, "http_req_failed")
+    checks = metric_values(summary, "checks")
     return {
         "requests": requests.get("count"),
         "throughputPerSecond": requests.get("rate"),
@@ -72,7 +73,9 @@ def extract_metrics(summary: dict) -> dict:
             "p99": duration.get("p(99)"),
             "max": duration.get("max"),
         },
-        "failedRequestRate": failed.get("rate"),
+        "failedRequestRate": failed.get("value", failed.get("rate")),
+        "successfulCheckRate": checks.get("value"),
+        "failedChecks": checks.get("fails"),
     }
 
 

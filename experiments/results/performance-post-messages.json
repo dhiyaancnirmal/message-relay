@@ -1,0 +1,85 @@
+{
+  "comparison": {
+    "p50LatencyRatioNaiveOverOutbox": 1.709222072476664,
+    "p99LatencyRatioNaiveOverOutbox": 1.1721501179569704,
+    "throughputRatioOutboxOverNaive": 1.6561803299521543
+  },
+  "experiment": "post-throughput-outbox-vs-naive",
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T00:02:11.702212+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "gitCommit": "24866ef675a987956ebd78352aacf1697d5186fd",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 8.037109375,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64"
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T00:01:03.423158+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "gitCommit": "24866ef675a987956ebd78352aacf1697d5186fd",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 1.1240234375,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64"
+  },
+  "method": {
+    "comparison": "transactional outbox versus synchronous webhooks in the POST request thread",
+    "freshDatabasePerMode": true,
+    "loadGenerator": "k6 k6 v1.8.3 (commit/58bbfd8e48, go1.26.11, linux/amd64)",
+    "measuredDuration": "20s",
+    "receiverDelayMs": 30,
+    "vus": 12,
+    "warmup": "5s"
+  },
+  "runId": "20261127T000103Z",
+  "runtimeSeconds": 68.334,
+  "scenarios": {
+    "naive": {
+      "duration": "20s",
+      "failedChecks": 0,
+      "failedRequestRate": 0,
+      "k6SummaryFile": "experiments/results/performance-k6-naive-summary.json",
+      "latencyMs": {
+        "avg": 42.116046458582986,
+        "max": 310.044075,
+        "min": 4.789548,
+        "p50": 40.883039999999994,
+        "p90": 50.1628105,
+        "p95": 53.526091599999994,
+        "p99": 60.73566905999994
+      },
+      "requests": 5674,
+      "successfulCheckRate": 1,
+      "throughputPerSecond": 283.19900818225034,
+      "vus": 12,
+      "warmup": "5s"
+    },
+    "outbox": {
+      "duration": "20s",
+      "failedChecks": 0,
+      "failedRequestRate": 0,
+      "k6SummaryFile": "experiments/results/performance-k6-outbox-summary.json",
+      "latencyMs": {
+        "avg": 25.19818259797547,
+        "max": 93.101029,
+        "min": 5.609089,
+        "p50": 23.919092,
+        "p90": 36.4510122,
+        "p95": 41.43729679999999,
+        "p99": 51.81560632
+      },
+      "requests": 9385,
+      "successfulCheckRate": 1,
+      "throughputPerSecond": 469.0286268134022,
+      "vus": 12,
+      "warmup": "5s"
+    }
+  }
+}

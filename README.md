@@ -1,8 +1,116 @@
 # message-relay
 
-message-relay is a small CPaaS-style messaging API. Clients create messages with idempotency keys, a simulated carrier produces delivery receipts, and status events are delivered to customer webhook endpoints through a transactional outbox.
+message-relay is a CPaaS-style messaging API built to answer a concrete reliability question: **what changes when webhook delivery is durable instead of synchronous?**
 
-The project compares reliable asynchronous webhook delivery with the naive alternative of calling webhooks in the API request thread. Measured results will be committed under `experiments/results/`; README performance claims are generated from those files rather than estimates.
+Clients create messages through an idempotent API. A simulated carrier advances message status, and the service writes webhook events to a PostgreSQL transactional outbox in the same database transaction as the state change. Dispatcher workers claim pending events with `FOR UPDATE SKIP LOCKED`, sign each webhook with HMAC-SHA256, retry failures with exponential backoff and jitter, isolate repeatedly failing endpoints with a circuit breaker, move exhausted events to dead letters, and support replay without changing the event ID.
+
+The repository includes the harness used to measure crash recovery, API latency/throughput, and delivery behavior during endpoint outages. The numbers below come from committed JSON files under `experiments/results/`; they are measurements from one shared local Linux host, not production-service claims.
+
+## Results
+
+Measurement host: AMD Ryzen 3 3200G, 4 logical cores, 13.6 GiB RAM, Linux x86_64, Docker 26.1.5, Java 21.0.13. The exact hardware context is embedded in each results file.
+
+### Crash correctness
+
+Experiment: 50 forced `SIGKILL` crashes. Each cycle posted 8 messages while the dispatcher was actively delivering webhooks, waited until the receiver observed in-flight delivery, killed the application process, and restarted it. The receiver delayed responses by 50 ms so crashes could interrupt real delivery attempts.
+
+| Metric | Measured value |
+| --- | ---: |
+| Accepted messages | 400 |
+| Forced crashes | 50 |
+| Lost messages | **0** |
+| Valid signed webhook deliveries observed | 484 |
+| Unique event IDs observed | 400 |
+| Duplicate deliveries before receiver dedupe | **84** |
+| Duplicate messages after receiver event-ID dedupe | **0** |
+| Invalid signatures on complete webhook payloads | 0 |
+| Final outbox state | 400 delivered, 0 pending, 0 processing, 0 dead |
+| Runtime | 355.919 s |
+
+Source: [experiments/results/crash-correctness.json](experiments/results/crash-correctness.json). One truncated partial request body was observed after a process was killed mid-flight; it had no complete event payload or valid signature and was not counted as a webhook delivery.
+
+The duplicate count is expected at-least-once behavior: a process can crash after the receiver logs a webhook but before the dispatcher commits the delivery state. Event IDs make those duplicates safe for a receiver that deduplicates.
+
+### `POST /messages`: outbox vs synchronous delivery
+
+Experiment: k6 v1.8.3, 12 virtual users, 5 s warmup, 20 s measured run, fresh database per mode, and a webhook receiver delay of 30 ms. In `naive` mode the POST request thread synchronously calls the webhook endpoint. In `outbox` mode the request transactionally writes the message and outbox row, then returns.
+
+| Mode | Requests | Throughput | p50 latency | p99 latency | Failed request rate | k6 check success |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Transactional outbox | 9,385 | **469.029 req/s** | **23.919 ms** | **51.816 ms** | 0 | 100% |
+| Synchronous/naive | 5,674 | 283.199 req/s | 40.883 ms | 60.736 ms | 0 | 100% |
+
+The outbox mode sustained **1.656x** the throughput and reduced p50 latency by a factor of **1.709** compared with synchronous delivery. Source: [experiments/results/performance-post-messages.json](experiments/results/performance-post-messages.json), with raw k6 summaries at [outbox](experiments/results/performance-k6-outbox-summary.json) and [naive](experiments/results/performance-k6-naive-summary.json).
+
+### Failing endpoints and circuit breakers
+
+Experiment: 60 messages fanned out to 10 endpoints. Either 10% or 30% of endpoints failed fast or timed out for a fixed outage and then recovered. The same scenario ran with the per-endpoint circuit breaker enabled and disabled.
+
+| Scenario | Endpoint attempts | Attempt success | Events eventually delivered | Healthy-endpoint p50 | Healthy-endpoint p99 | Dead letters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10% failing, breaker on | 607 | **98.8%** | **600/600** | **1,330.232 ms** | **1,767.393 ms** | 0 |
+| 10% failing, breaker off | 637 | 94.0% | 599/600 | 3,188.327 ms | 3,538.790 ms | 1 |
+| 30% failing, breaker on | 617 | **97.2%** | **600/600** | **1,887.616 ms** | **3,474.315 ms** | 0 |
+| 30% failing, breaker off | 665 | 89.9% | 598/600 | 3,483.556 ms | 3,926.895 ms | 2 |
+
+With 10% failing endpoints, the circuit breaker reduced healthy-endpoint p50 time-to-deliver by **58.278%** and p99 by **50.057%**. With 30% failing endpoints, the reductions were **45.814%** at p50 and **11.525%** at p99. Source: [experiments/results/failure-endpoints.json](experiments/results/failure-endpoints.json).
+
+The important distinction is not only eventual delivery. Retries eventually recovered most traffic in both modes, but the open circuit stopped the dispatcher from repeatedly spending worker time and timeout budget on endpoints already known to be failing. In these runs, that also prevented dead letters during the measured recovery window.
+
+### Terraform validation
+
+Terraform is intentionally limited to LocalStack. Validation and apply succeeded against a localhost-only endpoint, creating 5 resources: an SQS webhook-events queue, an SQS dead-letter queue, an IAM role, an IAM policy, and a role-policy attachment. Evidence: [experiments/results/terraform-localstack.json](experiments/results/terraform-localstack.json).
+
+## Architecture
+
+```text
+client
+  |
+  | POST /messages + Idempotency-Key
+  v
+Spring Boot API ---- token-bucket rate limiter
+  |
+  | transaction:
+  |   message row
+  |   status transition
+  |   outbox event rows
+  v
+PostgreSQL
+  ^
+  | SELECT ... FOR UPDATE SKIP LOCKED
+  |
+dispatcher workers ---- circuit breaker state
+  |
+  | HMAC-SHA256 signed webhook + timestamp + stable event ID
+  v
+customer webhook endpoint
+  |
+  + success -> mark DELIVERED
+  + failure -> backoff/jitter retry
+  + exhausted -> dead-letter table -> operator replay
+```
+
+Key design decisions:
+
+- **Idempotency is a database contract.** The `(account_id, idempotency_key)` pair is unique. Replaying the same key and request body returns the original message. Reusing the key with a different body returns `409 Conflict`.
+- **State and outbox writes are atomic.** The API does not publish directly after commit, so a crash cannot create a committed message without its webhook event.
+- **Competing consumers are safe.** Dispatcher workers claim rows using PostgreSQL row locks with `FOR UPDATE SKIP LOCKED`, so workers do not process the same row concurrently.
+- **Delivery is at least once.** A crash after receiver processing but before the delivery commit can produce a duplicate. Stable event IDs make dedupe possible.
+- **Webhooks are signed.** Receivers use the timestamp and HMAC-SHA256 signature to authenticate the exact request body and reject replayed or tampered payloads.
+- **Failures are isolated.** Exponential backoff with jitter spaces retries. Per-endpoint circuit breakers stop known-bad endpoints from consuming shared worker capacity.
+- **Dead letters are explicit.** Exhausted events retain the signed payload, endpoint, error, and attempt count. Replay requeues the same event ID rather than minting a new one.
+
+## API sketch
+
+- `POST /accounts` creates an account.
+- `POST /accounts/{accountId}/webhook-endpoints` registers a webhook receiver and returns its signing secret.
+- `POST /messages` with an `Idempotency-Key` header creates a message.
+- `GET /messages/{messageId}` returns current message state.
+- `GET /admin/outbox-stats` returns pending, processing, delivered, and dead counts.
+- `GET /admin/dead-letters` lists exhausted webhook events.
+- `POST /admin/dead-letters/{id}/replay` requeues a dead-letter event.
+
+Webhook headers include `X-MessageRelay-Event-Id`, `X-MessageRelay-Timestamp`, and `X-MessageRelay-Signature`.
 
 ## Run locally
 
@@ -13,26 +121,13 @@ docker compose up postgres
 mvn spring-boot:run
 ```
 
-Or build and run both services:
+The API listens on port 18080 and Postgres on port 15432. To run the containerized application:
 
 ```sh
 docker compose up --build
 ```
 
-The API listens on port 18080 by default and Postgres is exposed on port 15432.
-
-## API sketch
-
-- `POST /accounts` creates an account.
-- `POST /accounts/{accountId}/webhook-endpoints` registers a webhook receiver.
-- `POST /messages` with an `Idempotency-Key` header creates a message.
-- `GET /messages/{messageId}` returns the current message state.
-- `GET /admin/dead-letters` lists exhausted webhook events.
-- `POST /admin/dead-letters/{id}/replay` replays a dead-letter event.
-
-Webhook requests include an event ID, timestamp, and HMAC-SHA256 signature so receivers can deduplicate and authenticate deliveries.
-
-## Verification
+Run tests:
 
 ```sh
 mvn verify
@@ -40,3 +135,29 @@ docker compose config
 ```
 
 Integration tests use Testcontainers and require a working Docker daemon.
+
+## Reproduce the measurements
+
+The harness creates short-lived PostgreSQL containers and local webhook receivers. It does not need cloud credentials or external services.
+
+```sh
+mvn -DskipTests package
+python3 experiments/run_crash_experiment.py --crashes 50 --messages-per-cycle 8
+python3 experiments/run_performance_experiment.py --duration 20s --warmup 5s --vus 12 --receiver-delay-ms 30
+python3 experiments/run_failure_experiment.py --messages 60 --endpoints 10
+```
+
+Scripts write stable top-level summaries in `experiments/results/` and verbose receiver/application logs in `experiments/results/raw/`. Raw artifacts for the published runs are committed; new experiment output is ignored unless explicitly added.
+
+Validate the LocalStack-only Terraform configuration:
+
+```sh
+docker compose --profile localstack up -d localstack
+terraform -chdir=terraform init
+terraform -chdir=terraform validate
+terraform -chdir=terraform apply
+terraform -chdir=terraform output
+docker compose --profile localstack down
+```
+
+The provider endpoint is constrained by variable validation to localhost so this configuration cannot accidentally target real AWS.

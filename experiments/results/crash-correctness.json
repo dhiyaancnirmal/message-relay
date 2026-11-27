@@ -1,0 +1,54 @@
+{
+  "acceptedMessages": 400,
+  "duplicateDeliveries": 84,
+  "duplicatesAfterReceiverDedupe": 0,
+  "experiment": "crash-correctness",
+  "finalOutboxStats": {
+    "dead": 0,
+    "delivered": 400,
+    "pending": 0,
+    "processing": 0
+  },
+  "hardwareAfter": {
+    "capturedAt": "2026-11-26T23:59:47.984058+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "gitCommit": "24866ef675a987956ebd78352aacf1697d5186fd",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 3.9384765625,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64"
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-26T23:53:52.080440+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "gitCommit": "24866ef675a987956ebd78352aacf1697d5186fd",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 1.14990234375,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64"
+  },
+  "invalidSignatures": 0,
+  "lostMessageIds": [],
+  "lostMessages": 0,
+  "method": {
+    "crashSignal": "SIGKILL",
+    "eventTypeMeasured": "message.accepted",
+    "forcedCrashes": 50,
+    "messagesPerCycle": 8,
+    "receiverLogsBeforeResponding": true,
+    "receiverResponseDelayMs": 50,
+    "truncatedPayloadInterpretation": "Rows with no event type are partial request bodies left by SIGKILLed in-flight clients; they are not complete signed webhook deliveries."
+  },
+  "rawReceiverLogSha256": "db4b5368a7a728fac70d95888f48d6fd3de7b34400c813f65361b61f6b0e205c",
+  "runId": "20261126T235352Z",
+  "runtimeSeconds": 355.919,
+  "truncatedOrMalformedPayloads": 1,
+  "uniqueEventIdsAtReceiver": 400,
+  "webhookDeliveriesAtReceiver": 484
+}

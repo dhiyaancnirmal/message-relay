@@ -1,0 +1,15 @@
+{
+  "apply": "terraform apply succeeded; 5 resources added",
+  "awsProviderVersion": "6.73.0",
+  "capturedAt": "2026-11-26T23:58:03.550636+00:00",
+  "experiment": "terraform-localstack",
+  "outputs": {
+    "service_role_arn": "arn:aws:iam::000000000000:role/message-relay-service",
+    "webhook_dead_letter_queue_url": "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/message-relay-webhook-dlq",
+    "webhook_events_queue_arn": "arn:aws:sqs:us-east-1:000000000000:message-relay-webhook-events",
+    "webhook_events_queue_url": "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/message-relay-webhook-events"
+  },
+  "target": "LocalStack only (localhost endpoint)",
+  "terraformVersion": "1.17.2",
+  "validation": "terraform validate succeeded"
+}
