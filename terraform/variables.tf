@@ -48,7 +48,7 @@ variable "instance_type" {
 
 variable "host_lifetime_minutes" {
   type        = number
-  description = "Minutes after boot when the measurement host shuts down and terminates itself"
+  description = "Minutes after boot when the measurement host stops itself"
   default     = 150
 }
 

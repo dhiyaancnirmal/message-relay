@@ -176,10 +176,6 @@ resource "aws_instance" "host" {
   iam_instance_profile        = aws_iam_instance_profile.message_relay_service[0].name
   associate_public_ip_address = true
 
-  # Dead-man switch: the host shuts itself down after host_lifetime_minutes and, because of this
-  # setting, the shutdown terminates it, so a forgotten host stops costing money.
-  instance_initiated_shutdown_behavior = "terminate"
-
   metadata_options {
     http_tokens = "required"
   }
@@ -194,6 +190,7 @@ resource "aws_instance" "host" {
   user_data = <<-EOT
     #!/bin/bash
     set -euxo pipefail
+    # Dead-man switch: a forgotten host stops (no compute charge; only its volume bills) until destroyed.
     shutdown -h +${var.host_lifetime_minutes}
     dnf install -y docker git java-21-amazon-corretto-headless python3.11 tar gzip
     systemctl enable --now docker
