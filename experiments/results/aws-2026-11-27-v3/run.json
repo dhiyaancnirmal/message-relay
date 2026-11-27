@@ -1,0 +1,44 @@
+{
+  "experiment": "aws-measurement-run-v3",
+  "date": "2026-11-27",
+  "purpose": "Measure the database transport on AWS with the final code, which records each delivery with its own update as soon as its webhook returns (4749e09)",
+  "region": "us-east-1",
+  "availabilityZone": "us-east-1a",
+  "instanceType": "c7a.xlarge",
+  "cpuModel": "AMD EPYC 9R14",
+  "logicalCores": 4,
+  "memoryTotalKiB": 7920964,
+  "amiId": "ami-000d209a4fc9822c4",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS (Amazon Corretto)",
+  "gitCommit": "4749e09",
+  "servicesUsed": [
+    "Amazon SQS: message-relay-webhook-events and message-relay-webhook-dlq, created by the same Terraform workspace but unused by these database-transport runs",
+    "AWS IAM: role, queue-access policy, attachment and instance profile, all named message-relay-*",
+    "Amazon EC2: one instance, its 30 GB gp3 root volume, a key pair and a security group allowing SSH from one /32"
+  ],
+  "tags": {"Project": "message-relay"},
+  "results": {
+    "databasePerformance": "database/performance-post-messages.json (12 VUs, 20 s measured, 30 ms receiver delay)",
+    "databaseCrash": "database/crash-correctness.json (50 SIGKILL crashes, 8 messages per cycle)"
+  },
+  "rawReceiverLogs": "Gzipped (gzip -n). rawReceiverLogSha256 in crash results is the hash of the uncompressed file.",
+  "timeline": [
+    {"at": "2026-11-27T21:43:02Z", "event": "terraform apply, aws workspace (9 resources)"},
+    {"at": "2026-11-27T21:43:24Z", "event": "Instance launched"},
+    {"at": "2026-11-27T21:45:40Z", "event": "Database performance run"},
+    {"at": "2026-11-27T21:46:44Z", "event": "Database crash run"},
+    {"at": "2026-11-27T21:50:27Z", "event": "Last run finished"},
+    {"at": "2026-11-27T21:51:08Z", "event": "terraform destroy terminated the instance"},
+    {"at": "2026-11-27T21:52:35Z", "event": "terraform destroy complete (9 resources)"}
+  ],
+  "teardownCheck": "experiments/results/aws-2026-11-27-v3/teardown-check.txt",
+  "costEstimateUsd": {
+    "method": "On-demand us-east-1 list prices times measured lifetimes; Cost Explorer was not queried",
+    "ec2Compute": 0.026,
+    "publicIpv4": 0.001,
+    "ebsVolume": 0.001,
+    "sqsRequests": 0.0,
+    "total": 0.03,
+    "notes": "c7a.xlarge at about $0.205/hour for 7.7 minutes (21:43:24Z to 21:51:08Z). With the first two runs ($0.25 and $0.20) the AWS total is about $0.48."
+  }
+}
