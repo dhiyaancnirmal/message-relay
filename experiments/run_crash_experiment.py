@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from delivery_metrics import wait_for_sqs_empty
+from delivery_metrics import confirm_sqs_empty, wait_for_sqs_empty
 from common import (
     RAW_DIR,
     ROOT,
@@ -126,6 +126,11 @@ def main() -> int:
         final_stats = wait_for_outbox_drain(api_base, 45)
         # SQS runs end only when both queues are empty, so stranded or dead-lettered messages show up here.
         final_queues = wait_for_sqs_empty(60)
+        # Then stop the app and confirm nothing comes back: a message received but not deleted when the
+        # app stopped reappears after its visibility timeout (30 s on the dead-letter queue).
+        stop_app(app)
+        app = None
+        confirmed_queues = confirm_sqs_empty(settle_seconds=40)
         rows = read_jsonl(receiver_log)
         accepted_rows = [
             row
@@ -172,6 +177,7 @@ def main() -> int:
             "truncatedOrMalformedPayloads": truncated_or_malformed_payloads,
             "finalOutboxStats": final_stats,
             "finalSqsQueues": final_queues,
+            "sqsQueuesAfterAppStopped": confirmed_queues,
             "runtimeSeconds": round(runtime_seconds, 3),
             "rawReceiverLogSha256": sha256_file(receiver_log),
             "hardwareBefore": before,
@@ -179,7 +185,7 @@ def main() -> int:
         }
         path = write_result("crash-correctness.json", result)
         print(json_summary(result, path))
-        queues_empty = final_queues is None or final_queues["empty"]
+        queues_empty = confirmed_queues is None or confirmed_queues["empty"]
         return 0 if result["lostMessages"] == 0 and final_stats["dead"] == 0 and queues_empty else 1
     finally:
         if app is not None:

@@ -28,7 +28,13 @@ from common import (
     write_result,
     read_jsonl,
 )
-from delivery_metrics import BacklogSampler, delivery_metrics, wait_for_backlog_drain, wait_for_sqs_empty
+from delivery_metrics import (
+    BacklogSampler,
+    confirm_sqs_empty,
+    delivery_metrics,
+    wait_for_backlog_drain,
+    wait_for_sqs_empty,
+)
 
 
 def metric_values(summary: dict, name: str) -> dict:
@@ -162,6 +168,10 @@ def main() -> int:
                     summary_path = RESULTS_DIR / f"performance-k6-{mode}-summary.json"
                     shutil.copyfile(summary_temp, summary_path)
 
+                # Confirm the queues stay empty once the app has stopped (see confirm_sqs_empty).
+                stop_app(app)
+                app = None
+                confirmed_queues = confirm_sqs_empty(settle_seconds=40)
                 metrics = extract_metrics(summary)
                 accepted = round(metrics["requests"] * (metrics["successfulCheckRate"] or 0))
                 backlog_path = RAW_DIR / f"performance-backlog-{mode}-{run_id}.jsonl"
@@ -170,6 +180,7 @@ def main() -> int:
                     read_jsonl(receiver_log), endpoint_id, load_started, load_ended, drained_at, accepted)
                 delivery["warmupBacklogDrainedBeforeLoad"] = warmup_drained
                 delivery["finalSqsQueues"] = final_queues
+                delivery["sqsQueuesAfterAppStopped"] = confirmed_queues
                 delivery["maxBacklog"] = max((sample.get("backlog", 0) for sample in backlog_samples), default=0)
                 delivery["backlogSamplesFile"] = str(backlog_path.relative_to(ROOT))
                 scenarios[mode] = {

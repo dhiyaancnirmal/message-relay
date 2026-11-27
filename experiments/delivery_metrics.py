@@ -75,6 +75,64 @@ def wait_for_sqs_empty(timeout_seconds: float) -> dict | None:
         time.sleep(1)
 
 
+def sqs_receive_count(queue_url: str, wait_seconds: int) -> int | None:
+    """Long-polls one queue and counts the messages it returns, leaving them visible (visibility 0)."""
+    command = [
+        "aws", "sqs", "receive-message",
+        "--queue-url", queue_url,
+        "--max-number-of-messages", "10",
+        "--visibility-timeout", "0",
+        "--wait-time-seconds", str(wait_seconds),
+        "--output", "json",
+    ]
+    endpoint = os.environ.get("MESSAGERELAY_OUTBOX_SQS_ENDPOINT")
+    if endpoint:
+        command += ["--endpoint-url", endpoint]
+    region = os.environ.get("MESSAGERELAY_OUTBOX_SQS_REGION")
+    if region:
+        command += ["--region", region]
+    completed = subprocess.run(
+        command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, timeout=wait_seconds + 15
+    )
+    if completed.returncode != 0:
+        return None
+    return len(json.loads(completed.stdout or "{}").get("Messages", []))
+
+
+def confirm_sqs_empty(settle_seconds: float, interval_seconds: float = 2.0) -> dict | None:
+    """Confirms the run's queues are empty once no app is running, or None without SQS.
+
+    Call it after the app has stopped. SQS depth attributes are approximate, so one zero read proves
+    little. This waits out the visibility timeouts (a message received but never deleted becomes
+    visible again), requires every attribute read in that window to be zero, then long-polls each
+    queue and requires it to return nothing.
+    """
+    queues = sqs_queues()
+    if not queues:
+        return None
+    reads = 0
+    nonzero_reads = []
+    deadline = time.monotonic() + settle_seconds
+    while True:
+        for name, url in queues.items():
+            depth = sqs_queue_depth(url)
+            reads += 1
+            if depth is None or depth["visible"] or depth["inFlight"]:
+                nonzero_reads.append({"at": utc_now().isoformat(), "queue": name, "depth": depth})
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(interval_seconds)
+    received = {name: sqs_receive_count(url, 10) for name, url in queues.items()}
+    return {
+        "afterAppStopped": True,
+        "settleSeconds": settle_seconds,
+        "attributeReads": reads,
+        "nonZeroAttributeReads": nonzero_reads,
+        "receivedByLongPoll": received,
+        "empty": not nonzero_reads and all(count == 0 for count in received.values()),
+    }
+
+
 class BacklogSampler:
     """Samples the outbox backlog (and SQS depth) once per interval on a background thread."""
 
