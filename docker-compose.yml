@@ -32,5 +32,20 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  localstack:
+    image: localstack/localstack:4.14.0
+    profiles: ["localstack"]
+    environment:
+      SERVICES: sqs,iam
+      EDGE_PORT: "4566"
+      DEBUG: "0"
+    ports:
+      - "${LOCALSTACK_PORT:-4566}:4566"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4566/_localstack/health >/dev/null"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
 volumes:
   postgres-data:
