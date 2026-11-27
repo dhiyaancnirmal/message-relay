@@ -6,7 +6,12 @@ import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookEndpoint;
 import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookEndpointRepository;
 import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookHttpClient;
 import java.time.Instant;
-import java.util.Optional;
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,31 +36,49 @@ public class WebhookDeliveryService {
         this.properties = properties;
     }
 
+    /** Delivers one event and records the outcome, success included. */
     public void deliver(OutboxEvent event) {
-        Optional<WebhookEndpoint> endpoint = endpointRepository.findById(event.getEndpointId());
-        if (endpoint.isEmpty() || !endpoint.get().isEnabled()) {
+        if (attempt(event, endpointRepository.findById(event.getEndpointId()).orElse(null))) {
+            outboxEventService.markDelivered(event.getId());
+        }
+    }
+
+    /** Loads the endpoints of a batch with one query, keyed by ID, for {@link #attempt}. */
+    public Map<UUID, WebhookEndpoint> endpointsFor(Collection<OutboxEvent> events) {
+        Set<UUID> ids = events.stream().map(OutboxEvent::getEndpointId).collect(Collectors.toSet());
+        return endpointRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(WebhookEndpoint::getId, Function.identity()));
+    }
+
+    /**
+     * Sends one webhook. Records a failure, retry or circuit-breaker deferral itself, and returns true
+     * on success, leaving the caller to record the delivery (so a batch can record all of its
+     * successes with one update).
+     */
+    public boolean attempt(OutboxEvent event, WebhookEndpoint endpoint) {
+        if (endpoint == null || !endpoint.isEnabled()) {
             outboxEventService.recordFailure(event.getId(), "endpoint is missing or disabled");
-            return;
+            return false;
         }
 
         Instant now = Instant.now();
         if (!circuitBreakers.tryPermit(event.getEndpointId(), now)) {
             outboxEventService.defer(event.getId(), circuitBreakers.retryAt(event.getEndpointId(), now));
-            return;
+            return false;
         }
 
         DeliveryOutcome outcome = httpClient.post(
-                endpoint.get().getUrl(),
-                endpoint.get().getSecret(),
+                endpoint.getUrl(),
+                endpoint.getSecret(),
                 event.getPayload(),
                 event.getId(),
                 properties.getOutbox().getRequestTimeout());
         if (outcome.successful()) {
             circuitBreakers.success(event.getEndpointId());
-            outboxEventService.markDelivered(event.getId());
-        } else {
-            circuitBreakers.failure(event.getEndpointId(), Instant.now());
-            outboxEventService.recordFailure(event.getId(), outcome.error());
+            return true;
         }
+        circuitBreakers.failure(event.getEndpointId(), Instant.now());
+        outboxEventService.recordFailure(event.getId(), outcome.error());
+        return false;
     }
 }
