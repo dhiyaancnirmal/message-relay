@@ -1,0 +1,34 @@
+# Teardown check, 2026-11-27T19:07:26Z, account ID redacted
+$ aws ec2 describe-instances --filters Name=tag:Project,Values=message-relay --query Reservations[].Instances[].[InstanceId,State.Name,LaunchTime,StateTransitionReason] --output text
+i-0d2b63547cef3c565	terminated	2026-11-27T17:59:47+00:00	User initiated (2026-11-27 19:04:57 GMT)
+
+$ aws ec2 describe-volumes --filters Name=tag:Project,Values=message-relay --query Volumes[].VolumeId --output text
+
+$ aws ec2 describe-addresses --query Addresses[].AllocationId --output text
+
+$ aws ec2 describe-security-groups --filters Name=tag:Project,Values=message-relay --query SecurityGroups[].GroupId --output text
+
+$ aws ec2 describe-key-pairs --filters Name=tag:Project,Values=message-relay --query KeyPairs[].KeyName --output text
+
+$ aws sqs list-queues --queue-name-prefix message-relay
+
+$ aws iam get-role --role-name message-relay-service
+NoSuchEntity
+
+$ aws iam get-instance-profile --instance-profile-name message-relay-service
+NoSuchEntity
+
+$ aws iam get-policy --policy-arn arn:aws:iam::<ACCOUNT>:policy/message-relay-webhook-queue-access
+NoSuchEntity
+
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=message-relay --query ResourceTagMappingList[].ResourceARN --output text
+arn:aws:ec2:us-east-1:<ACCOUNT>:volume/vol-030166d248685fdb9	arn:aws:ec2:us-east-1:<ACCOUNT>:instance/i-0d2b63547cef3c565	arn:aws:ec2:us-east-1:<ACCOUNT>:instance/i-0e40557bdb8d90fc7	arn:aws:ec2:us-east-1:<ACCOUNT>:volume/vol-076dac2ae1a700d8f
+
+$ aws ec2 describe-volumes --volume-ids vol-030166d248685fdb9 vol-076dac2ae1a700d8f
+InvalidVolume.NotFound
+InvalidVolume.NotFound
+
+$ aws ec2 describe-instances --instance-ids i-0e40557bdb8d90fc7 (first attempt)
+None (terminated at 17:51Z; EC2 no longer lists it)
+
+# The Resource Groups Tagging API keeps listing recently terminated instances and deleted volumes. EC2 reports both volumes as not found, the run instance as terminated and the first-attempt instance as no longer listed.

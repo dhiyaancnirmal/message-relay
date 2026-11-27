@@ -1,0 +1,4 @@
+crash correctness: 0 lost, 95 duplicate deliveries, 0 duplicates after receiver dedupe; wrote ~/message-relay/experiments/results/aws-2026-11-27/database/crash-correctness.json
+crash correctness: 0 lost, 94 duplicate deliveries, 0 duplicates after receiver dedupe; wrote ~/message-relay/experiments/results/aws-2026-11-27/sqs/crash-correctness.json
+performance: outbox 1011.29 rps p99 44.48 ms, naive 304.47 rps p99 54.16 ms; wrote ~/message-relay/experiments/results/aws-2026-11-27/database/performance-post-messages.json
+performance: outbox 641.13 rps p99 57.37 ms, naive 306.64 rps p99 58.41 ms; wrote ~/message-relay/experiments/results/aws-2026-11-27/sqs/performance-post-messages.json

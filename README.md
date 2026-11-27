@@ -4,7 +4,7 @@ message-relay is a CPaaS-style messaging API built to answer a concrete reliabil
 
 Clients create messages through an idempotent API. A simulated carrier advances message status, and the service writes webhook events to a PostgreSQL transactional outbox in the same database transaction as the state change. Dispatcher workers claim pending events with `FOR UPDATE SKIP LOCKED`, sign each webhook with HMAC-SHA256, retry failures with exponential backoff and jitter, isolate repeatedly failing endpoints with a circuit breaker, move exhausted events to dead letters, and support replay without changing the event ID.
 
-The repository includes the harness used to measure crash recovery, API latency/throughput, and delivery behavior during endpoint outages. The numbers below come from committed JSON files under `experiments/results/`; they are measurements from one shared local Linux host, not production-service claims.
+The repository includes the harness used to measure crash recovery, API latency/throughput, and delivery behavior during endpoint outages. The numbers below come from committed JSON files under `experiments/results/`; they are measurements from one shared local Linux host and, in [one run on AWS](#one-run-on-aws), from one EC2 instance. They are not production-service claims.
 
 ## Results
 
@@ -60,6 +60,30 @@ The important distinction is not only eventual delivery. Retries eventually reco
 ### Terraform validation
 
 In its default workspace, Terraform targets LocalStack. Validation and apply succeeded against a localhost-only endpoint, creating 5 resources: an SQS webhook-events queue, an SQS dead-letter queue, an IAM role, an IAM policy, and a role-policy attachment. Evidence: [experiments/results/terraform-localstack.json](experiments/results/terraform-localstack.json).
+
+### One run on AWS
+
+On 2026-11-27 the service ran once on real AWS in us-east-1, then was torn down. Terraform's `aws` workspace created the two SQS queues, the IAM role, queue policy and instance profile, and one c7a.xlarge instance (AMD EPYC 9R14, 4 vCPUs, 7.6 GiB, Amazon Linux 2023, Java 21.0.13.1). The app, PostgreSQL in Docker, the webhook receiver and k6 all ran on that instance, with the same parameters as the local runs. [`experiments/run_aws_suite.sh`](experiments/run_aws_suite.sh) ran each experiment twice, once per outbox transport. In the SQS runs, the app reached the queue with the instance role's credentials. The suite ran from 18:02 to 18:14 UTC. `terraform destroy` removed all 9 resources at 19:06 UTC, and the [teardown check](experiments/results/aws-2026-11-27/teardown-check.txt) found no instances, volumes, Elastic IPs, security groups, key pairs, queues or IAM entities left. Estimated cost: $0.25 at list prices. Timeline and cost: [run.json](experiments/results/aws-2026-11-27/run.json).
+
+Crash correctness, 50 forced `SIGKILL` crashes, 8 messages per cycle:
+
+| Host and transport | Accepted | Lost | Deliveries observed | Duplicates before dedupe | Duplicates after dedupe | Final outbox state | Runtime |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Local, database | 400 | **0** | 484 | 84 | **0** | 400 delivered | 355.919 s |
+| AWS, database | 400 | **0** | 495 | 95 | **0** | 400 delivered | 256.542 s |
+| AWS, SQS | 400 | **0** | 494 | 94 | **0** | 400 delivered | 288.519 s |
+
+The SQS crash run used a 5 s visibility timeout and a 15 s published-stale timeout. Repeated kills interrupted some messages 5 times, so SQS moved 23 of them to the dead-letter queue. Nothing consumes that queue, so those events reached the receiver because the relay republished rows that stayed `PUBLISHED` past the 15 s timeout. No message was lost, and the main queue was empty after the run. Sources: [database](experiments/results/aws-2026-11-27/database/crash-correctness.json), [SQS](experiments/results/aws-2026-11-27/sqs/crash-correctness.json), [queue depth](experiments/results/aws-2026-11-27/sqs/queue-depth.jsonl).
+
+`POST /messages`, k6 with 12 virtual users, 5 s warmup and 20 s measured, with a 30 ms receiver delay:
+
+| Host and transport | Outbox throughput | Outbox p50 | Outbox p99 | Naive throughput | Naive p50 | Naive p99 | Outbox/naive throughput |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Local, database | 469.029 req/s | 23.919 ms | 51.816 ms | 283.199 req/s | 40.883 ms | 60.736 ms | 1.656x |
+| AWS, database | **1,011.295 req/s** | **9.144 ms** | 44.476 ms | 304.470 req/s | 36.578 ms | 54.160 ms | **3.321x** |
+| AWS, SQS | 641.132 req/s | 15.623 ms | 57.370 ms | 306.643 req/s | 36.374 ms | 58.408 ms | 2.091x |
+
+Every run had a failed request rate of 0. The naive rows don't use the outbox, so they show the host difference alone: about 305 req/s on AWS against 283 req/s locally. With SQS, the relay and consumers make network calls on the same 4 vCPUs that serve the API, and outbox POST throughput was 37% lower than with the database transport. k6 measures the POST path only. When the SQS run ended, 13,769 event IDs were still in the queue, so webhook delivery fell behind intake. Delivery throughput was not measured with either transport. Sources: [database](experiments/results/aws-2026-11-27/database/performance-post-messages.json), [SQS](experiments/results/aws-2026-11-27/sqs/performance-post-messages.json).
 
 ## Architecture
 

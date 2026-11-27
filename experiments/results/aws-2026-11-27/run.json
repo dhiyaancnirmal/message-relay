@@ -1,0 +1,45 @@
+{
+  "experiment": "aws-measurement-run",
+  "date": "2026-11-27",
+  "region": "us-east-1",
+  "availabilityZone": "us-east-1a",
+  "instanceType": "c7a.xlarge",
+  "cpuModel": "AMD EPYC 9R14",
+  "logicalCores": 4,
+  "memoryTotalKiB": 7924896,
+  "amiId": "ami-062caee4b7b602eb0",
+  "operatingSystem": "Amazon Linux 2023",
+  "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS (java-21-amazon-corretto-headless)",
+  "gitCommit": "63d33cbdce1dcb83ee2f336f2213ab6f5fc27477",
+  "suiteScript": "experiments/run_aws_suite.sh",
+  "servicesUsed": [
+    "Amazon SQS: message-relay-webhook-events with redrive to message-relay-webhook-dlq after 5 receives",
+    "AWS IAM: role, queue-access policy, attachment and instance profile, all named message-relay-*",
+    "Amazon EC2: one instance, its 30 GB gp3 root volume, a key pair and a security group allowing SSH from one /32"
+  ],
+  "tags": {"Project": "message-relay"},
+  "timeline": [
+    {"at": "2026-11-27T17:49:24Z", "event": "First attempt: terraform apply, aws workspace, queues and IAM (5 resources)"},
+    {"at": "2026-11-27T17:50:35Z", "event": "First attempt: instance apply failed; ec2:ModifyInstanceAttribute was not granted (instance_initiated_shutdown_behavior)"},
+    {"at": "2026-11-27T17:53:05Z", "event": "First attempt: terraform destroy complete (9 resources)"},
+    {"at": "2026-11-27T17:58:15Z", "event": "Run: terraform apply, queues and IAM (5 resources)"},
+    {"at": "2026-11-27T17:59:47Z", "event": "Run: instance launched (4 more resources)"},
+    {"at": "2026-11-27T18:02:19Z", "event": "Suite started: crash test, database transport"},
+    {"at": "2026-11-27T18:06:38Z", "event": "Crash test, SQS transport"},
+    {"at": "2026-11-27T18:11:29Z", "event": "Performance test, database transport"},
+    {"at": "2026-11-27T18:12:35Z", "event": "Performance test, SQS transport"},
+    {"at": "2026-11-27T18:13:42Z", "event": "Suite finished (last queue-depth sample)"},
+    {"at": "2026-11-27T19:04:57Z", "event": "terraform destroy terminated the instance"},
+    {"at": "2026-11-27T19:06:24Z", "event": "terraform destroy complete (9 resources)"}
+  ],
+  "teardownCheck": "experiments/results/aws-2026-11-27/teardown-check.txt",
+  "costEstimateUsd": {
+    "method": "On-demand us-east-1 list prices times measured lifetimes; Cost Explorer was not queried",
+    "ec2Compute": 0.23,
+    "publicIpv4": 0.01,
+    "ebsVolume": 0.01,
+    "sqsRequests": 0.0,
+    "total": 0.25,
+    "notes": "c7a.xlarge at about $0.205/hour for 65.2 minutes plus the 1-minute minimum of the first attempt. The instance sat idle from 18:13Z to 19:04Z before teardown. SQS requests fell within the monthly free tier."
+  }
+}

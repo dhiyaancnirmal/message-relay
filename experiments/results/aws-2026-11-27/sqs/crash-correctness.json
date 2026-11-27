@@ -1,0 +1,80 @@
+{
+  "acceptedMessages": 400,
+  "duplicateDeliveries": 94,
+  "duplicatesAfterReceiverDedupe": 0,
+  "experiment": "crash-correctness",
+  "finalOutboxStats": {
+    "dead": 0,
+    "delivered": 400,
+    "pending": 0,
+    "processing": 0,
+    "published": 0
+  },
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T18:11:26.784239+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-062caee4b7b602eb0",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "63d33cbdce1dcb83ee2f336f2213ab6f5fc27477",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 2.78,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7924896,
+    "os": "Linux 6.1.190-237.442.amzn2023.x86_64",
+    "outboxTransport": "sqs",
+    "sqsQueueName": "message-relay-webhook-events",
+    "sqsSettings": {
+      "PUBLISHEDSTALETIMEOUT": "15s",
+      "REGION": "us-east-1",
+      "VISIBILITYTIMEOUT": "5s"
+    }
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T18:06:38.261452+00:00",
+    "cpuModel": "AMD EPYC 9R14",
+    "dockerServerVersion": "25.0.18",
+    "ec2": {
+      "amiId": "ami-062caee4b7b602eb0",
+      "availabilityZone": "us-east-1a",
+      "instanceType": "c7a.xlarge",
+      "region": "us-east-1"
+    },
+    "gitCommit": "63d33cbdce1dcb83ee2f336f2213ab6f5fc27477",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 2.57,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 7924896,
+    "os": "Linux 6.1.190-237.442.amzn2023.x86_64",
+    "outboxTransport": "sqs",
+    "sqsQueueName": "message-relay-webhook-events",
+    "sqsSettings": {
+      "PUBLISHEDSTALETIMEOUT": "15s",
+      "REGION": "us-east-1",
+      "VISIBILITYTIMEOUT": "5s"
+    }
+  },
+  "invalidSignatures": 0,
+  "lostMessageIds": [],
+  "lostMessages": 0,
+  "method": {
+    "crashSignal": "SIGKILL",
+    "eventTypeMeasured": "message.accepted",
+    "forcedCrashes": 50,
+    "messagesPerCycle": 8,
+    "receiverLogsBeforeResponding": true,
+    "receiverResponseDelayMs": 50
+  },
+  "rawReceiverLogSha256": "3d091a041c9138e876945f8355ee0fca3da932498bc2cffc3adb6ef07ea34fa0",
+  "runId": "20261127T180638Z",
+  "runtimeSeconds": 288.519,
+  "truncatedOrMalformedPayloads": 0,
+  "uniqueEventIdsAtReceiver": 400,
+  "webhookDeliveriesAtReceiver": 494
+}
