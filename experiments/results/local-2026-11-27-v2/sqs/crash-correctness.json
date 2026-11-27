@@ -1,6 +1,6 @@
 {
   "acceptedMessages": 400,
-  "duplicateDeliveries": 122,
+  "duplicateDeliveries": 125,
   "duplicatesAfterReceiverDedupe": 0,
   "experiment": "crash-correctness",
   "finalOutboxStats": {
@@ -22,16 +22,16 @@
       }
     },
     "empty": true,
-    "waitedSeconds": 1.626
+    "waitedSeconds": 1.465
   },
   "hardwareAfter": {
-    "capturedAt": "2026-11-27T19:47:20.452003+00:00",
+    "capturedAt": "2026-11-27T21:13:37.669980+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "4e12f8259fc272e97b39c1b52920773aead724ee",
+    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 5.18310546875,
+    "loadAverage1m": 1.25732421875,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -46,13 +46,13 @@
     }
   },
   "hardwareBefore": {
-    "capturedAt": "2026-11-27T19:40:51.357178+00:00",
+    "capturedAt": "2026-11-27T21:05:47.644166+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "4e12f8259fc272e97b39c1b52920773aead724ee",
+    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 1.95556640625,
+    "loadAverage1m": 1.3857421875,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -77,10 +77,31 @@
     "receiverLogsBeforeResponding": true,
     "receiverResponseDelayMs": 50
   },
-  "rawReceiverLogSha256": "3929ed5d85c288bf14596ab00ef90803b723de2a1872be10dd322c0e46b7096f",
-  "runId": "20261127T194051Z",
-  "runtimeSeconds": 389.091,
+  "rawReceiverLogSha256": "0df57850c681c44474a375271dcdf0ad6f0c37819e85c0caea5fe7174342c7bd",
+  "runId": "20261127T210547Z",
+  "runtimeSeconds": 470.044,
+  "sqsQueuesAfterAppStopped": {
+    "afterAppStopped": true,
+    "attributeReads": 42,
+    "empty": true,
+    "finalDepths": {
+      "deadLetter": {
+        "inFlight": 0,
+        "visible": 0
+      },
+      "events": {
+        "inFlight": 0,
+        "visible": 0
+      }
+    },
+    "nonZeroAttributeReadsWhileSettling": [],
+    "receivedByLongPoll": {
+      "deadLetter": 0,
+      "events": 0
+    },
+    "settleSeconds": 70
+  },
   "truncatedOrMalformedPayloads": 0,
   "uniqueEventIdsAtReceiver": 400,
-  "webhookDeliveriesAtReceiver": 522
+  "webhookDeliveriesAtReceiver": 525
 }

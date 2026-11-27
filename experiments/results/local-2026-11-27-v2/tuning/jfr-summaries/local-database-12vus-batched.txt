@@ -1,0 +1,54 @@
+== jdk.ThreadPark: total seconds by (thread kind, blocking frame)
+    640.44s   9543x HttpClient java.util.concurrent.SynchronousQueue$Transferer.xferLifo
+     64.69s   2412x ForkJoinPool jdk.internal.misc.Unsafe.park
+     57.87s     56x Catalina   jdk.internal.misc.Unsafe.park
+     41.53s   2635x tomcat     org.apache.tomcat.util.threads.TaskQueue.poll
+     40.65s   1112x dispatcher java.util.concurrent.FutureTask.awaitDone
+     29.71s     28x Cleaner    jdk.internal.misc.Unsafe.park
+     10.91s    456x HikariPool java.util.concurrent.LinkedBlockingQueue.poll
+      8.87s    668x tomcat     com.zaxxer.hikari.util.ConcurrentBag.borrow
+      5.53s    140x dispatcher java.util.concurrent.Semaphore.acquire
+      4.34s     13x tomcat     org.apache.tomcat.util.threads.TaskQueue.take
+      2.30s     56x dispatcher java.util.concurrent.CompletableFuture$Signaller.block
+      2.13s    154x dispatcher com.zaxxer.hikari.util.ConcurrentBag.borrow
+== jdk.JavaMonitorEnter: total seconds by (thread kind, blocking frame)
+      0.26s     20x virtual    jdk.internal.net.http.HttpClientImpl.sendAsync
+      0.12s      7x tomcat     org.hibernate.validator.internal.engine.constraintvalidation.ConstraintTree.getInitializedConstraintValidator
+      0.09s      6x HttpClient jdk.internal.net.http.HttpClientImpl.cancelTimer
+      0.09s      4x tomcat     sun.nio.ch.EPollSelectorImpl.clearInterrupt
+      0.08s      6x HttpClient jdk.internal.net.http.HttpClientImpl$SelectorManager.register
+      0.06s      4x HttpClient jdk.internal.net.http.HttpClientImpl.purgeTimeoutsAndReturnNextDeadline
+      0.06s      3x virtual    jdk.internal.net.http.MultiExchange.<init>
+      0.04s      3x tomcat     java.lang.ClassLoader.loadClass
+      0.03s      2x HttpClient jdk.internal.net.http.HttpClientImpl$SelectorManager.run
+      0.02s      2x dispatcher java.util.concurrent.FutureTask.run
+      0.02s      1x dispatcher jdk.internal.net.http.MultiExchange.<init>
+      0.02s      1x virtual    jdk.internal.net.http.HttpClientImpl.registerTimer
+== jdk.SocketRead: total seconds by (thread kind, blocking frame)
+      2.13s    151x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.35s     23x tomcat     com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.32s     24x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.08s      6x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.07s      6x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.03s      3x dispatcher com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.02s      1x HttpClient jdk.internal.net.http.SocketTube.readAvailable
+      0.02s      1x virtual    jdk.internal.net.http.HttpConnection.checkOpen
+      0.01s      1x HikariPool com.zaxxer.hikari.util.DriverDataSource.getConnection
+      0.01s      1x tomcat     sun.nio.ch.SocketChannelImpl.read
+== CPU samples by thread kind: {'tomcat': 2539, 'dispatcher': 304, 'virtual': 171, 'HttpClient': 110, 'main': 103, 'background': 8, 'ForkJoinPool': 6, 'HikariPool': 2}
+== top CPU frames (leaf, nearest app frame):
+      19 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+      17 java.lang.invoke.DirectMethodHandle.allocateInstance  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      16 java.lang.invoke.Invokers.checkCustomized  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+      12 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      11 java.lang.Class.cast  <- None
+      10 java.lang.invoke.Invokers.checkCustomized  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+       9 java.util.HashMap.getNode  <- None
+       9 org.hibernate.sql.results.graph.entity.internal.EntityInitializerImpl.<init>  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+       8 java.util.concurrent.ConcurrentHashMap.get  <- None
+       8 java.lang.invoke.DirectMethodHandle.allocateInstance  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       8 jdk.internal.net.http.HttpClientImpl$SelectorManager.run  <- None
+       8 java.lang.AbstractStringBuilder.ensureCapacityInternal  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+       8 java.util.HashMap.getNode  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       8 java.lang.invoke.DirectMethodHandle.allocateInstance  <- io.github.dhiyaancnirmal.messagerelay.webhook.WebhookHttpClient.post
+       7 java.lang.reflect.Array.newInstance  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent

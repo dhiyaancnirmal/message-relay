@@ -1,18 +1,18 @@
 {
   "comparison": {
-    "p50LatencyRatioNaiveOverOutbox": 0.6085937050166425,
-    "p99LatencyRatioNaiveOverOutbox": 0.33483768637099254,
-    "throughputRatioOutboxOverNaive": 0.5644547583519538
+    "p50LatencyRatioNaiveOverOutbox": 0.55929059560796,
+    "p99LatencyRatioNaiveOverOutbox": 0.2928191365072488,
+    "throughputRatioOutboxOverNaive": 0.5203264743132177
   },
   "experiment": "post-throughput-outbox-vs-naive",
   "hardwareAfter": {
-    "capturedAt": "2026-11-27T19:48:38.183326+00:00",
+    "capturedAt": "2026-11-27T21:05:47.495594+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "4e12f8259fc272e97b39c1b52920773aead724ee",
+    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 8.58935546875,
+    "loadAverage1m": 1.3857421875,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -25,13 +25,13 @@
     }
   },
   "hardwareBefore": {
-    "capturedAt": "2026-11-27T19:47:22.229422+00:00",
+    "capturedAt": "2026-11-27T21:01:27.044886+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "4e12f8259fc272e97b39c1b52920773aead724ee",
+    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 5.18310546875,
+    "loadAverage1m": 3.27001953125,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -52,24 +52,24 @@
     "vus": 12,
     "warmup": "5s"
   },
-  "runId": "20261127T194722Z",
-  "runtimeSeconds": 76.011,
+  "runId": "20261127T210127Z",
+  "runtimeSeconds": 260.506,
   "scenarios": {
     "naive": {
       "delivery": {
-        "acceptRatePerSecond": 270.827267467159,
+        "acceptRatePerSecond": 270.6491261104738,
         "acceptToDeliveryMs": {
-          "max": 21.266000000000002,
-          "p50": 1.175,
-          "p90": 3.477,
-          "p99": 7.5360000000000005
+          "max": 15.25,
+          "p50": 1.214,
+          "p90": 3.591,
+          "p99": 7.163
         },
-        "acceptedRequests": 5474,
+        "acceptedRequests": 5472,
         "allAcceptedEventsDelivered": true,
-        "backlogSamplesFile": "experiments/results/local-2026-11-27-v2/sqs/raw/performance-backlog-naive-20261127T194722Z.jsonl",
+        "backlogSamplesFile": "experiments/results/local-2026-11-27-v2/sqs/raw/performance-backlog-naive-20261127T210127Z.jsonl",
         "deliveredAfterLoad": 0,
-        "deliveredDuringLoad": 5474,
-        "deliveredDuringLoadPerSecond": 270.827267467159,
+        "deliveredDuringLoad": 5472,
+        "deliveredDuringLoadPerSecond": 270.6491261104738,
         "finalSqsQueues": {
           "depths": {
             "deadLetter": {
@@ -82,16 +82,37 @@
             }
           },
           "empty": true,
-          "waitedSeconds": 1.373
+          "waitedSeconds": 1.435
         },
         "loadWindow": {
-          "end": "2026-11-27T19:48:35.523945+00:00",
-          "seconds": 20.212145,
-          "start": "2026-11-27T19:48:15.311800+00:00"
+          "end": "2026-11-27T21:04:13.276359+00:00",
+          "seconds": 20.218059,
+          "start": "2026-11-27T21:03:53.058300+00:00"
         },
         "maxBacklog": 0,
-        "secondsToDrainAfterLoad": 0.004736,
-        "uniqueEventsDelivered": 5474,
+        "secondsToDrainAfterLoad": 0.004022,
+        "sqsQueuesAfterAppStopped": {
+          "afterAppStopped": true,
+          "attributeReads": 42,
+          "empty": true,
+          "finalDepths": {
+            "deadLetter": {
+              "inFlight": 0,
+              "visible": 0
+            },
+            "events": {
+              "inFlight": 0,
+              "visible": 0
+            }
+          },
+          "nonZeroAttributeReadsWhileSettling": [],
+          "receivedByLongPoll": {
+            "deadLetter": 0,
+            "events": 0
+          },
+          "settleSeconds": 70
+        },
+        "uniqueEventsDelivered": 5472,
         "warmupBacklogDrainedBeforeLoad": true
       },
       "duration": "20s",
@@ -99,35 +120,35 @@
       "failedRequestRate": 0,
       "k6SummaryFile": "experiments/results/local-2026-11-27-v2/sqs/performance-k6-naive-summary.json",
       "latencyMs": {
-        "avg": 43.62305476434055,
-        "max": 81.701174,
-        "min": 32.663568,
-        "p50": 42.18396,
-        "p90": 52.9824917,
-        "p95": 57.28894564999998,
-        "p99": 65.96192279999998
+        "avg": 43.64073712956887,
+        "max": 89.631972,
+        "min": 32.791853,
+        "p50": 42.233416,
+        "p90": 52.467944900000006,
+        "p95": 56.690079,
+        "p99": 65.63625771
       },
-      "requests": 5474,
+      "requests": 5472,
       "successfulCheckRate": 1,
-      "throughputPerSecond": 273.27901340656814,
+      "throughputPerSecond": 273.1267264181527,
       "vus": 12,
       "warmup": "5s"
     },
     "outbox": {
       "delivery": {
-        "acceptRatePerSecond": 152.48894837085962,
+        "acceptRatePerSecond": 140.76423194178562,
         "acceptToDeliveryMs": {
-          "max": 643.828,
-          "p50": 169.52900000000002,
-          "p90": 272.228,
-          "p99": 417.699
+          "max": 743.475,
+          "p50": 154.332,
+          "p90": 263.476,
+          "p99": 434.64300000000003
         },
-        "acceptedRequests": 3094,
+        "acceptedRequests": 2855,
         "allAcceptedEventsDelivered": true,
-        "backlogSamplesFile": "experiments/results/local-2026-11-27-v2/sqs/raw/performance-backlog-outbox-20261127T194722Z.jsonl",
+        "backlogSamplesFile": "experiments/results/local-2026-11-27-v2/sqs/raw/performance-backlog-outbox-20261127T210127Z.jsonl",
         "deliveredAfterLoad": 0,
-        "deliveredDuringLoad": 3094,
-        "deliveredDuringLoadPerSecond": 152.48894837085962,
+        "deliveredDuringLoad": 2855,
+        "deliveredDuringLoadPerSecond": 140.76423194178562,
         "finalSqsQueues": {
           "depths": {
             "deadLetter": {
@@ -140,16 +161,37 @@
             }
           },
           "empty": true,
-          "waitedSeconds": 1.808
+          "waitedSeconds": 2.119
         },
         "loadWindow": {
-          "end": "2026-11-27T19:47:57.713527+00:00",
-          "seconds": 20.289995,
-          "start": "2026-11-27T19:47:37.423532+00:00"
+          "end": "2026-11-27T21:02:02.254399+00:00",
+          "seconds": 20.282141,
+          "start": "2026-11-27T21:01:41.972258+00:00"
         },
-        "maxBacklog": 45,
-        "secondsToDrainAfterLoad": 0.010712,
-        "uniqueEventsDelivered": 3094,
+        "maxBacklog": 43,
+        "secondsToDrainAfterLoad": 0.015397,
+        "sqsQueuesAfterAppStopped": {
+          "afterAppStopped": true,
+          "attributeReads": 42,
+          "empty": true,
+          "finalDepths": {
+            "deadLetter": {
+              "inFlight": 0,
+              "visible": 0
+            },
+            "events": {
+              "inFlight": 0,
+              "visible": 0
+            }
+          },
+          "nonZeroAttributeReadsWhileSettling": [],
+          "receivedByLongPoll": {
+            "deadLetter": 0,
+            "events": 0
+          },
+          "settleSeconds": 70
+        },
+        "uniqueEventsDelivered": 2855,
         "warmupBacklogDrainedBeforeLoad": true
       },
       "duration": "20s",
@@ -157,17 +199,17 @@
       "failedRequestRate": 0,
       "k6SummaryFile": "experiments/results/local-2026-11-27-v2/sqs/performance-k6-outbox-summary.json",
       "latencyMs": {
-        "avg": 77.23704085940525,
-        "max": 294.734595,
-        "min": 8.447547,
-        "p50": 69.313829,
-        "p90": 134.22669930000006,
-        "p95": 158.30222170000002,
-        "p99": 196.9967106
+        "avg": 83.84918030192658,
+        "max": 350.173402,
+        "min": 14.48769,
+        "p50": 75.512473,
+        "p90": 145.0314034,
+        "p95": 170.68053309999993,
+        "p99": 224.15289688000007
       },
-      "requests": 3094,
+      "requests": 2855,
       "successfulCheckRate": 1,
-      "throughputPerSecond": 154.25363947506477,
+      "throughputPerSecond": 142.11506659786818,
       "vus": 12,
       "warmup": "5s"
     }

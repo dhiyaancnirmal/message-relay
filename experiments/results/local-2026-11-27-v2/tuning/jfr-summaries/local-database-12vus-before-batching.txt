@@ -1,0 +1,49 @@
+== jdk.ThreadPark: total seconds by (thread kind, blocking frame)
+    319.94s   4253x HttpClient java.util.concurrent.SynchronousQueue$Transferer.xferLifo
+     88.82s   4497x tomcat     com.zaxxer.hikari.util.ConcurrentBag.borrow
+     59.61s     58x Catalina   jdk.internal.misc.Unsafe.park
+     59.37s   1315x dispatcher java.util.concurrent.FutureTask.awaitDone
+     44.04s   2502x tomcat     org.apache.tomcat.util.threads.TaskQueue.poll
+     29.96s     27x Cleaner    jdk.internal.misc.Unsafe.park
+     23.98s    772x VirtualThread jdk.internal.misc.Unsafe.park
+     12.67s    265x dispatcher java.util.concurrent.Semaphore.acquire
+     10.30s    553x ForkJoinPool jdk.internal.misc.Unsafe.park
+      5.72s    151x HikariPool java.util.concurrent.LinkedBlockingQueue.poll
+      5.08s     13x tomcat     org.apache.tomcat.util.threads.TaskQueue.take
+      4.62s    246x dispatcher com.zaxxer.hikari.util.ConcurrentBag.borrow
+== jdk.JavaMonitorEnter: total seconds by (thread kind, blocking frame)
+      0.06s      4x tomcat     sun.nio.ch.EPollSelectorImpl.clearInterrupt
+      0.03s      2x virtual    jdk.internal.net.http.Http1Exchange.<init>
+      0.02s      2x tomcat     io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      0.02s      2x virtual    java.util.concurrent.FutureTask.run
+      0.01s      1x HttpClient jdk.internal.net.http.HttpClientImpl.purgeTimeoutsAndReturnNextDeadline
+      0.01s      1x tomcat     com.zaxxer.hikari.pool.HikariProxyResultSet.getTimestamp
+      0.01s      1x virtual    jdk.internal.net.http.HttpClientImpl.sendAsync
+      0.01s      1x dispatcher jdk.internal.net.http.Http1Exchange.<init>
+== jdk.SocketRead: total seconds by (thread kind, blocking frame)
+      0.83s     64x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.48s     36x virtual    com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.44s     26x virtual    com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.20s     12x virtual    com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.15s     13x tomcat     com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.15s     12x tomcat     com.zaxxer.hikari.pool.ProxyConnection.commit
+      0.06s      5x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeQuery
+      0.04s      3x dispatcher com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate
+      0.03s      1x HikariPool com.zaxxer.hikari.util.DriverDataSource.getConnection
+== CPU samples by thread kind: {'tomcat': 2432, 'virtual': 811, 'HttpClient': 132, 'dispatcher': 127, 'main': 96, 'ForkJoinPool': 44, 'HikariPool': 12, 'background': 9}
+== top CPU frames (leaf, nearest app frame):
+      17 java.lang.invoke.Invokers.checkCustomized  <- None
+      16 java.lang.Class.cast  <- None
+      14 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+      13 java.util.HashMap.getNode  <- None
+      13 java.lang.invoke.DirectMethodHandle.allocateInstance  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      12 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.createInTransaction
+      11 java.lang.invoke.DirectMethodHandle.allocateInstance  <- None
+      10 java.util.HashMap.putVal  <- None
+      10 java.lang.StringBuilder.<init>  <- None
+      10 java.lang.Class.cast  <- io.github.dhiyaancnirmal.messagerelay.message.MessageService.create
+      10 java.lang.invoke.Invokers.checkCustomized  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+      10 java.lang.invoke.DirectMethodHandle.allocateInstance  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent
+       9 java.lang.ThreadLocal$ThreadLocalMap.getEntry  <- None
+       9 java.util.concurrent.ThreadPoolExecutor.runWorker  <- None
+       9 java.util.HashMap.getNode  <- io.github.dhiyaancnirmal.messagerelay.outbox.OutboxEventService.enqueueMessageEvent

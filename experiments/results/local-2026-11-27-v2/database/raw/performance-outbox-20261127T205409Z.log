@@ -1,0 +1,55 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-11-27T14:54:12.881-06:00  INFO 478254 --- [message-relay] [           main] i.g.d.m.MessageRelayApplication          : Starting MessageRelayApplication v0.1.0 using Java 21.0.13.1 with PID 478254 (<checkout>/target/message-relay-0.1.0.jar started by dhiyaan in <checkout>)
+2026-11-27T14:54:12.885-06:00  INFO 478254 --- [message-relay] [           main] i.g.d.m.MessageRelayApplication          : No active profile set, falling back to 1 default profile: "default"
+2026-11-27T14:54:13.829-06:00  INFO 478254 --- [message-relay] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-27T14:54:13.894-06:00  INFO 478254 --- [message-relay] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 54 ms. Found 5 JPA repository interfaces.
+2026-11-27T14:54:14.458-06:00  INFO 478254 --- [message-relay] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 37105 (http)
+2026-11-27T14:54:14.472-06:00  INFO 478254 --- [message-relay] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T14:54:14.472-06:00  INFO 478254 --- [message-relay] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-11-27T14:54:14.500-06:00  INFO 478254 --- [message-relay] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-27T14:54:14.501-06:00  INFO 478254 --- [message-relay] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1556 ms
+2026-11-27T14:54:14.841-06:00  INFO 478254 --- [message-relay] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-27T14:54:15.080-06:00  INFO 478254 --- [message-relay] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6314df3c
+2026-11-27T14:54:15.082-06:00  INFO 478254 --- [message-relay] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-27T14:54:15.111-06:00  INFO 478254 --- [message-relay] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:32806/message_relay (PostgreSQL 17.12)
+2026-11-27T14:54:15.149-06:00  INFO 478254 --- [message-relay] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T14:54:15.152-06:00  INFO 478254 --- [message-relay] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.021s)
+2026-11-27T14:54:15.169-06:00  INFO 478254 --- [message-relay] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T14:54:15.240-06:00  INFO 478254 --- [message-relay] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T14:54:15.253-06:00  INFO 478254 --- [message-relay] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init"
+2026-11-27T14:54:15.289-06:00  INFO 478254 --- [message-relay] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - sqs transport"
+2026-11-27T14:54:15.303-06:00  INFO 478254 --- [message-relay] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.025s)
+2026-11-27T14:54:15.418-06:00  INFO 478254 --- [message-relay] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-27T14:54:15.486-06:00  INFO 478254 --- [message-relay] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.53.Final
+2026-11-27T14:54:15.518-06:00  INFO 478254 --- [message-relay] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-27T14:54:15.753-06:00  INFO 478254 --- [message-relay] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-27T14:54:15.816-06:00  INFO 478254 --- [message-relay] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 17.12
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-27T14:54:16.546-06:00  INFO 478254 --- [message-relay] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-27T14:54:16.575-06:00  INFO 478254 --- [message-relay] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-27T14:54:17.011-06:00  INFO 478254 --- [message-relay] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-27T14:54:18.392-06:00  INFO 478254 --- [message-relay] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 37105 (http) with context path '/'
+2026-11-27T14:54:18.402-06:00  INFO 478254 --- [message-relay] [           main] i.g.d.m.MessageRelayApplication          : Started MessageRelayApplication in 6.099 seconds (process running for 6.643)
+2026-11-27T14:54:18.575-06:00  INFO 478254 --- [message-relay] [io-37105-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T14:54:18.576-06:00  INFO 478254 --- [message-relay] [io-37105-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T14:54:18.579-06:00  INFO 478254 --- [message-relay] [io-37105-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-11-27T14:54:44.855-06:00  INFO 478254 --- [message-relay] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-27T14:54:44.859-06:00  INFO 478254 --- [message-relay] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-27T14:54:44.870-06:00  INFO 478254 --- [message-relay] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-27T14:54:44.873-06:00  INFO 478254 --- [message-relay] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-27T14:54:44.875-06:00  INFO 478254 --- [message-relay] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

@@ -1,6 +1,0 @@
-{"at": "2026-11-27T19:47:37.438212+00:00", "backlog": 0, "pending": 0, "processing": 0, "published": 0, "delivered": 555, "dead": 0, "sqs": {"visible": 0, "inFlight": 31}}
-{"at": "2026-11-27T19:47:41.547071+00:00", "backlog": 33, "pending": 1, "processing": 14, "published": 18, "delivered": 1056, "dead": 0, "sqs": {"visible": 3, "inFlight": 50}}
-{"at": "2026-11-27T19:47:45.901973+00:00", "backlog": 38, "pending": 3, "processing": 9, "published": 26, "delivered": 1687, "dead": 0, "sqs": {"visible": 0, "inFlight": 38}}
-{"at": "2026-11-27T19:47:49.722893+00:00", "backlog": 30, "pending": 7, "processing": 16, "published": 7, "delivered": 2262, "dead": 0, "sqs": {"visible": 0, "inFlight": 41}}
-{"at": "2026-11-27T19:47:53.942771+00:00", "backlog": 45, "pending": 17, "processing": 28, "published": 0, "delivered": 2978, "dead": 0, "sqs": {"visible": 0, "inFlight": 38}}
-{"at": "2026-11-27T19:47:57.683115+00:00", "backlog": 0, "pending": 0, "processing": 0, "published": 0, "delivered": 3649, "dead": 0, "sqs": {"visible": 0, "inFlight": 0}}
