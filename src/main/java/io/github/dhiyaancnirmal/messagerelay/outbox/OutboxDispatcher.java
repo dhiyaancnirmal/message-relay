@@ -47,10 +47,10 @@ public class OutboxDispatcher {
     }
 
     /**
-     * A claimed batch's rows stay PROCESSING until the whole batch is recorded. If the slowest possible
-     * batch (every webhook timing out, in waves of {@code delivery-concurrency}) could outlast
-     * {@code stale-claim-timeout}, another worker would reclaim and redeliver rows that already
-     * succeeded. Startup fails unless the timeout covers that batch twice over.
+     * A claimed row stays PROCESSING until its own webhook returns. If the slowest possible batch (every
+     * webhook timing out, in waves of {@code delivery-concurrency}) could outlast
+     * {@code stale-claim-timeout}, another worker would reclaim rows still waiting or in flight and send
+     * them a second time. Startup fails unless the timeout covers that batch twice over.
      */
     static void requireClaimToOutlastBatch(MessageRelayProperties properties) {
         MessageRelayProperties.Outbox outbox = properties.getOutbox();

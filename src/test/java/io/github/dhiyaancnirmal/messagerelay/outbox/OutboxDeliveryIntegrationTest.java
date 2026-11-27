@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.github.dhiyaancnirmal.messagerelay.webhook.HmacSigner;
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,6 +107,33 @@ class OutboxDeliveryIntegrationTest extends OutboxIntegrationTestSupport {
 
         await(() -> webhookServer.requests().size() == 1, Duration.ofSeconds(3));
         assertThat(webhookServer.requests().getFirst().header("X-MessageRelay-Event-Id")).isEqualTo(eventId);
+    }
+
+    @Test
+    void eachDeliveryIsRecordedWithoutWaitingForTheRestOfItsBatch() {
+        // Two endpoints give one message two outbox rows from one transaction, so one batch claims both.
+        webhookServer.holdRequests();
+        UUID accountId = createAccount();
+        createEndpoint(accountId);
+        createEndpoint(accountId, webhookServer.heldUrl());
+        UUID messageId = postMessage(accountId, "per-event-" + UUID.randomUUID());
+        try {
+            await(() -> webhookServer.requests().size() == 2, Duration.ofSeconds(3));
+
+            // The held webhook waits well inside the 1 s request timeout; a crash now must not replay the other.
+            await(() -> statuses(messageId).contains(OutboxStatus.DELIVERED), Duration.ofMillis(500));
+            assertThat(statuses(messageId)).containsExactlyInAnyOrder(OutboxStatus.DELIVERED, OutboxStatus.PROCESSING);
+        } finally {
+            webhookServer.releaseHeld();
+        }
+        await(() -> statuses(messageId).equals(List.of(OutboxStatus.DELIVERED, OutboxStatus.DELIVERED)),
+                Duration.ofSeconds(3));
+    }
+
+    private List<OutboxStatus> statuses(UUID messageId) {
+        return outboxEventRepository.findByMessageIdOrderByCreatedAt(messageId).stream()
+                .map(OutboxEvent::getStatus)
+                .toList();
     }
 
     @Test

@@ -14,10 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,9 +68,13 @@ abstract class OutboxIntegrationTestSupport {
     }
 
     void createEndpoint(UUID accountId) {
+        createEndpoint(accountId, webhookServer.url());
+    }
+
+    void createEndpoint(UUID accountId, String url) {
         ResponseEntity<String> response = postJson(
                 "/accounts/" + accountId + "/webhook-endpoints",
-                "{\"url\":\"" + webhookServer.url() + "\",\"secret\":\"" + SECRET + "\"}",
+                "{\"url\":\"" + url + "\",\"secret\":\"" + SECRET + "\"}",
                 null);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
@@ -148,7 +155,9 @@ abstract class OutboxIntegrationTestSupport {
         private final CopyOnWriteArrayList<RecordedRequest> requests = new CopyOnWriteArrayList<>();
         private final AtomicInteger failuresBeforeSuccess = new AtomicInteger();
         private final AtomicBoolean alwaysFail = new AtomicBoolean();
+        private static final String HELD_PATH = "/held";
         private final AtomicLong responseDelayMillis = new AtomicLong();
+        private final AtomicReference<CountDownLatch> held = new AtomicReference<>(new CountDownLatch(0));
 
         TestWebhookServer() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -157,6 +166,9 @@ abstract class OutboxIntegrationTestSupport {
                 Map<String, String> headers = new HashMap<>();
                 exchange.getRequestHeaders().forEach((name, values) -> headers.put(name.toLowerCase(), String.join(",", values)));
                 requests.add(new RecordedRequest(new String(body, StandardCharsets.UTF_8), headers));
+                if (exchange.getRequestURI().getPath().endsWith(HELD_PATH)) {
+                    awaitRelease(held.get());
+                }
                 sleep(responseDelayMillis.get());
                 int status = responseStatus();
                 exchange.sendResponseHeaders(status, -1);
@@ -170,6 +182,14 @@ abstract class OutboxIntegrationTestSupport {
         private static void sleep(long millis) {
             try {
                 Thread.sleep(millis);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        private static void awaitRelease(CountDownLatch release) {
+            try {
+                release.await(10, TimeUnit.SECONDS);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
             }
@@ -192,6 +212,20 @@ abstract class OutboxIntegrationTestSupport {
             failuresBeforeSuccess.set(failures);
             alwaysFail.set(failAlways);
             responseDelayMillis.set(0);
+            releaseHeld();
+        }
+
+        /** Makes requests to {@link #heldUrl()} wait for a response until {@link #releaseHeld()}. */
+        void holdRequests() {
+            held.set(new CountDownLatch(1));
+        }
+
+        void releaseHeld() {
+            held.get().countDown();
+        }
+
+        String heldUrl() {
+            return url() + HELD_PATH;
         }
 
         void respondAfter(Duration delay) {
