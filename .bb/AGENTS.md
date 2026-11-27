@@ -15,7 +15,7 @@ message-relay is a small CPaaS-style messaging API. Clients create messages idem
 ## Standing decisions
 
 - Java 21, Spring Boot 3, Postgres, Flyway, JUnit 5, Testcontainers.
-- Never connect to real AWS. Terraform may target LocalStack only.
+- Real AWS only for the one measured run Dhiyaan approved on 2026-11-27: Terraform `aws` workspace, every resource tagged `Project=message-relay`, a $5 hard cap, full teardown verified afterwards. Otherwise Terraform targets LocalStack only.
 - Never print, log, or commit secrets. Committed files must not contain personal absolute paths or hostnames.
 - Keep the repository public-safe: use local example credentials only.
 - Prefer measured claims. Every README performance or correctness number must come from a committed file under `experiments/results/`.

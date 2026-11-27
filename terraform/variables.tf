@@ -46,6 +46,12 @@ variable "instance_type" {
   default     = "c7a.xlarge"
 }
 
+variable "host_lifetime_minutes" {
+  type        = number
+  description = "Minutes after boot when the measurement host shuts down and terminates itself"
+  default     = 150
+}
+
 variable "ami_id" {
   type        = string
   description = "AMI for the measurement host; null looks up the latest Amazon Linux 2023 x86_64 image"

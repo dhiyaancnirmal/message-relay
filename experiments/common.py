@@ -287,6 +287,13 @@ def hardware_context(java_bin: str) -> dict:
     return {
         "capturedAt": datetime.now(timezone.utc).isoformat(),
         "outboxTransport": os.environ.get("MESSAGERELAY_OUTBOX_TRANSPORT", "database"),
+        "sqsSettings": {
+            key.removeprefix("MESSAGERELAY_OUTBOX_SQS_"): value
+            for key, value in sorted(os.environ.items())
+            # The queue URL carries the account ID; the queue name is enough to identify it.
+            if key.startswith("MESSAGERELAY_OUTBOX_SQS_") and key != "MESSAGERELAY_OUTBOX_SQS_QUEUEURL"
+        },
+        "sqsQueueName": os.environ.get("MESSAGERELAY_OUTBOX_SQS_QUEUEURL", "").rsplit("/", 1)[-1] or None,
         "ec2": ec2_context(),
         "os": f"{platform.system()} {platform.release()}",
         "machine": platform.machine(),
