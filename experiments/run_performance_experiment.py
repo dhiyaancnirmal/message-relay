@@ -26,7 +26,9 @@ from common import (
     stop_app,
     stop_container,
     write_result,
+    read_jsonl,
 )
+from delivery_metrics import BacklogSampler, delivery_metrics, wait_for_backlog_drain, wait_for_sqs_empty
 
 
 def metric_values(summary: dict, name: str) -> dict:
@@ -85,6 +87,8 @@ def main() -> int:
     parser.add_argument("--warmup", default="5s")
     parser.add_argument("--vus", type=int, default=12)
     parser.add_argument("--receiver-delay-ms", type=int, default=30)
+    parser.add_argument("--drain-timeout-seconds", type=float, default=180)
+    parser.add_argument("--modes", default="outbox,naive", help="comma-separated subset of outbox,naive")
     parser.add_argument("--k6-bin", default=str(Path.home() / ".local/opt/message-relay-tools/k6-v1.8.3/k6"))
     parser.add_argument("--java-bin", default=str(Path.home() / ".local/opt/message-relay-tools/jdk-21.0.13.1+2/bin/java"))
     parser.add_argument("--jar", default=str(ROOT / "target/message-relay-0.1.0.jar"))
@@ -115,7 +119,7 @@ def main() -> int:
             secret,
             ["--response-delay-ms", str(args.receiver_delay_ms)],
         )
-        for mode in ["outbox", "naive"]:
+        for mode in args.modes.split(","):
             postgres_name, postgres_port = start_postgres()
             app = None
             try:
@@ -131,24 +135,46 @@ def main() -> int:
                     "MESSAGERELAY_OUTBOX_BASEBACKOFF": "20ms",
                     "MESSAGERELAY_OUTBOX_JITTERRATIO": "0.1",
                     "MESSAGERELAY_CIRCUITBREAKER_ENABLED": "true",
+                    # Both transports may keep 64 webhook calls in flight: 4 workers x 16, or 64 across SQS pollers.
+                    "MESSAGERELAY_OUTBOX_DELIVERYCONCURRENCY": "16",
+                    "MESSAGERELAY_OUTBOX_SQS_CONSUMERS": "4",
+                    "MESSAGERELAY_OUTBOX_SQS_MAXINFLIGHT": "64",
                 }
                 app = start_app(args.java_bin, jar, app_port, postgres_port, app_log, mode, env)
                 api_base = f"http://127.0.0.1:{app_port}"
                 account_id = create_account(api_base, f"performance {mode}")
-                create_endpoint(api_base, account_id, f"http://127.0.0.1:{receiver_port}/webhook", secret)
+                endpoint_id = create_endpoint(api_base, account_id, f"http://127.0.0.1:{receiver_port}/webhook", secret)
 
                 with tempfile.TemporaryDirectory() as temp_dir:
                     warmup_summary = Path(temp_dir) / "warmup.json"
                     run_k6(args.k6_bin, api_base, account_id, f"{mode}-warmup-{run_id}", args.warmup, args.vus, warmup_summary)
+                    # Start the measured run with an empty backlog so it measures steady state, not warmup leftovers.
+                    warmup_drained = wait_for_backlog_drain(api_base, args.drain_timeout_seconds) is not None
                     summary_temp = Path(temp_dir) / "summary.json"
+                    sampler = BacklogSampler(api_base).start()
+                    load_started = datetime.now(timezone.utc)
                     stdout = run_k6(args.k6_bin, api_base, account_id, f"{mode}-measured-{run_id}", args.duration, args.vus, summary_temp)
+                    load_ended = datetime.now(timezone.utc)
+                    drained_at = wait_for_backlog_drain(api_base, args.drain_timeout_seconds)
+                    backlog_samples = sampler.stop()
+                    final_queues = wait_for_sqs_empty(60)
                     summary = json.loads(summary_temp.read_text(encoding="utf-8"))
                     summary_path = RESULTS_DIR / f"performance-k6-{mode}-summary.json"
                     shutil.copyfile(summary_temp, summary_path)
 
                 metrics = extract_metrics(summary)
+                accepted = round(metrics["requests"] * (metrics["successfulCheckRate"] or 0))
+                backlog_path = RAW_DIR / f"performance-backlog-{mode}-{run_id}.jsonl"
+                backlog_path.write_text("".join(json.dumps(sample) + "\n" for sample in backlog_samples), encoding="utf-8")
+                delivery = delivery_metrics(
+                    read_jsonl(receiver_log), endpoint_id, load_started, load_ended, drained_at, accepted)
+                delivery["warmupBacklogDrainedBeforeLoad"] = warmup_drained
+                delivery["finalSqsQueues"] = final_queues
+                delivery["maxBacklog"] = max((sample.get("backlog", 0) for sample in backlog_samples), default=0)
+                delivery["backlogSamplesFile"] = str(backlog_path.relative_to(ROOT))
                 scenarios[mode] = {
                     **metrics,
+                    "delivery": delivery,
                     "k6SummaryFile": str(summary_path.relative_to(ROOT)),
                     "vus": args.vus,
                     "duration": args.duration,
@@ -160,13 +186,14 @@ def main() -> int:
                     stop_app(app)
                 stop_container(postgres_name)
 
-        outbox = scenarios["outbox"]
-        naive = scenarios["naive"]
-        comparison = {
-            "throughputRatioOutboxOverNaive": outbox["throughputPerSecond"] / naive["throughputPerSecond"],
-            "p50LatencyRatioNaiveOverOutbox": naive["latencyMs"]["p50"] / outbox["latencyMs"]["p50"],
-            "p99LatencyRatioNaiveOverOutbox": naive["latencyMs"]["p99"] / outbox["latencyMs"]["p99"],
-        }
+        comparison = None
+        if {"outbox", "naive"} <= scenarios.keys():
+            outbox, naive = scenarios["outbox"], scenarios["naive"]
+            comparison = {
+                "throughputRatioOutboxOverNaive": outbox["throughputPerSecond"] / naive["throughputPerSecond"],
+                "p50LatencyRatioNaiveOverOutbox": naive["latencyMs"]["p50"] / outbox["latencyMs"]["p50"],
+                "p99LatencyRatioNaiveOverOutbox": naive["latencyMs"]["p99"] / outbox["latencyMs"]["p99"],
+            }
         after = hardware_context(args.java_bin)
         result = {
             "experiment": "post-throughput-outbox-vs-naive",
@@ -187,12 +214,16 @@ def main() -> int:
             "hardwareAfter": after,
         }
         path = write_result("performance-post-messages.json", result)
-        print(
-            "performance: "
-            f"outbox {outbox['throughputPerSecond']:.2f} rps p99 {outbox['latencyMs']['p99']:.2f} ms, "
-            f"naive {naive['throughputPerSecond']:.2f} rps p99 {naive['latencyMs']['p99']:.2f} ms; "
-            f"wrote {path}"
-        )
+        for mode, scenario in scenarios.items():
+            delivery = scenario["delivery"]
+            print(
+                f"performance {mode}: {scenario['throughputPerSecond']:.2f} accepted/s, "
+                f"POST p99 {scenario['latencyMs']['p99']:.2f} ms, "
+                f"{delivery['deliveredDuringLoadPerSecond']:.2f} delivered/s during load, "
+                f"accept-to-delivery p99 {delivery['acceptToDeliveryMs']['p99']} ms, "
+                f"drained {delivery['secondsToDrainAfterLoad']} s after load"
+            )
+        print(f"wrote {path}")
         return 0
     finally:
         if receiver is not None:

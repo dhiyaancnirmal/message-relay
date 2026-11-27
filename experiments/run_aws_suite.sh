@@ -10,6 +10,10 @@ set -euo pipefail
 queue_url=$1
 dlq_url=$2
 out=$3
+# Marker for the operator's poller: exists once the suite has exited, and holds its exit status.
+done_marker=${DONE_MARKER:-$HOME/suite-done}
+rm -f "$done_marker"
+trap 'echo $? > "$done_marker"' EXIT
 java_bin=${JAVA_BIN:-/usr/bin/java}
 k6_bin=${K6_BIN:-$HOME/k6}
 
@@ -41,8 +45,9 @@ performance() {
     --receiver-delay-ms 30 --java-bin "$java_bin" --k6-bin "$k6_bin"
 }
 
-# The queue outlives each run's fresh database, so the crash runs go before the performance runs,
-# which leave a backlog of event IDs that later runs would have to discard.
+# The queue outlives each run's fresh database. Every run waits for its outbox to drain, and the
+# queue depth before and after each run shows that nothing is left behind or dead-lettered.
+record_depth before-database-crash
 MESSAGE_RELAY_RESULTS_DIR="$out/database" crash
 
 record_depth before-sqs-crash
@@ -50,6 +55,7 @@ record_depth before-sqs-crash
   export MESSAGE_RELAY_RESULTS_DIR="$out/sqs"
   export MESSAGERELAY_OUTBOX_TRANSPORT=sqs
   export MESSAGERELAY_OUTBOX_SQS_QUEUEURL=$queue_url
+  export MESSAGERELAY_OUTBOX_SQS_DEADLETTERQUEUEURL=$dlq_url
   export MESSAGERELAY_OUTBOX_SQS_REGION=$AWS_REGION
   # Short timeouts so messages interrupted by a SIGKILL come back within the 45 s drain window.
   export MESSAGERELAY_OUTBOX_SQS_VISIBILITYTIMEOUT=5s
@@ -58,13 +64,16 @@ record_depth before-sqs-crash
 )
 record_depth after-sqs-crash
 
+record_depth before-database-performance
 MESSAGE_RELAY_RESULTS_DIR="$out/database" performance
+record_depth after-database-performance
 
 record_depth before-sqs-performance
 (
   export MESSAGE_RELAY_RESULTS_DIR="$out/sqs"
   export MESSAGERELAY_OUTBOX_TRANSPORT=sqs
   export MESSAGERELAY_OUTBOX_SQS_QUEUEURL=$queue_url
+  export MESSAGERELAY_OUTBOX_SQS_DEADLETTERQUEUEURL=$dlq_url
   export MESSAGERELAY_OUTBOX_SQS_REGION=$AWS_REGION
   performance
 )

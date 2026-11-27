@@ -14,8 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,6 +97,22 @@ abstract class OutboxIntegrationTestSupport {
         }
     }
 
+    /**
+     * Posts {@code messages} messages to a receiver that holds each webhook for {@code delay} and returns
+     * how long all of them took to arrive. Sequential delivery needs at least messages x delay.
+     */
+    Duration deliverSlowWebhooks(int messages, Duration delay) {
+        webhookServer.respondAfter(delay);
+        UUID accountId = createAccount();
+        createEndpoint(accountId);
+        Instant started = Instant.now();
+        for (int index = 0; index < messages; index++) {
+            postMessage(accountId, "slow-" + index + "-" + UUID.randomUUID());
+        }
+        await(() -> webhookServer.requests().size() >= messages, delay.multipliedBy(messages * 2L));
+        return Duration.between(started, Instant.now());
+    }
+
     static void await(BooleanSupplierWithException condition, Duration timeout) {
         Instant deadline = Instant.now().plus(timeout);
         while (Instant.now().isBefore(deadline)) {
@@ -130,6 +148,7 @@ abstract class OutboxIntegrationTestSupport {
         private final CopyOnWriteArrayList<RecordedRequest> requests = new CopyOnWriteArrayList<>();
         private final AtomicInteger failuresBeforeSuccess = new AtomicInteger();
         private final AtomicBoolean alwaysFail = new AtomicBoolean();
+        private final AtomicLong responseDelayMillis = new AtomicLong();
 
         TestWebhookServer() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -138,11 +157,22 @@ abstract class OutboxIntegrationTestSupport {
                 Map<String, String> headers = new HashMap<>();
                 exchange.getRequestHeaders().forEach((name, values) -> headers.put(name.toLowerCase(), String.join(",", values)));
                 requests.add(new RecordedRequest(new String(body, StandardCharsets.UTF_8), headers));
+                sleep(responseDelayMillis.get());
                 int status = responseStatus();
                 exchange.sendResponseHeaders(status, -1);
                 exchange.close();
             });
+            // One virtual thread per request, so concurrent deliveries are not serialized here.
+            server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
             server.start();
+        }
+
+        private static void sleep(long millis) {
+            try {
+                Thread.sleep(millis);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         private int responseStatus() {
@@ -161,6 +191,11 @@ abstract class OutboxIntegrationTestSupport {
             requests.clear();
             failuresBeforeSuccess.set(failures);
             alwaysFail.set(failAlways);
+            responseDelayMillis.set(0);
+        }
+
+        void respondAfter(Duration delay) {
+            responseDelayMillis.set(delay.toMillis());
         }
 
         String url() {

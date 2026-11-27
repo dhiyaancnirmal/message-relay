@@ -22,12 +22,16 @@ message-relay:
     # message-relay.outbox.sqs.queue-url and SQS consumers call webhooks.
     transport: database
     sqs:
+      # Pollers, and the cap on webhook calls in flight across them.
       consumers: 2
+      max-in-flight: 32
       max-messages: 10
       wait-time: 1s
       visibility-timeout: 30s
       published-stale-timeout: 5m
     workers: 2
+    # Webhook calls each database dispatcher worker makes at once from its claimed batch.
+    delivery-concurrency: 1
     batch-size: 10
     poll-delay: 25ms
     stale-claim-timeout: 5s

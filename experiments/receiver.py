@@ -80,6 +80,10 @@ class ReceiverState:
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "MessageRelayExperimentReceiver/0.1"
+    # Keep-alive: without it every webhook opens a new TCP connection, and bursts overflow the listen backlog.
+    protocol_version = "HTTP/1.1"
+    # Headers and body go out as separate writes; with Nagle on, keep-alive responses stall on delayed ACKs.
+    disable_nagle_algorithm = True
 
     @property
     def state(self) -> ReceiverState:
@@ -155,6 +159,8 @@ class Handler(BaseHTTPRequestHandler):
 
 class ReceiverServer(ThreadingHTTPServer):
     daemon_threads = True
+    # The socketserver default backlog of 5 refuses connections when many deliveries start at once.
+    request_queue_size = 256
 
     def __init__(self, address, state):
         self.state = state

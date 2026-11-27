@@ -34,3 +34,6 @@ crashme/
 terraform/terraform.tfstate.d/
 !experiments/results/aws-2026-11-27/**/*.log
 !experiments/results/aws-2026-11-27/*.log
+!experiments/results/local-2026-11-27-v2/**/*.log
+!experiments/results/aws-2026-11-27-v2/**/*.log
+!experiments/results/aws-2026-11-27-v2/*.log

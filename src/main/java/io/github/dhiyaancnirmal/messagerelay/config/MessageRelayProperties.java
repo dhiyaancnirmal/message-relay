@@ -52,6 +52,7 @@ public class MessageRelayProperties {
         private Transport transport = Transport.DATABASE;
         private final Sqs sqs = new Sqs();
         private int workers = 2;
+        private int deliveryConcurrency = 1;
         private int batchSize = 10;
         private Duration pollDelay = Duration.ofMillis(25);
         private Duration staleClaimTimeout = Duration.ofSeconds(5);
@@ -79,6 +80,14 @@ public class MessageRelayProperties {
 
         public void setWorkers(int workers) {
             this.workers = workers;
+        }
+
+        public int getDeliveryConcurrency() {
+            return deliveryConcurrency;
+        }
+
+        public void setDeliveryConcurrency(int deliveryConcurrency) {
+            this.deliveryConcurrency = deliveryConcurrency;
         }
 
         public int getBatchSize() {
@@ -148,9 +157,11 @@ public class MessageRelayProperties {
 
     public static class Sqs {
         private String queueUrl;
+        private String deadLetterQueueUrl;
         private String region;
         private String endpoint;
         private int consumers = 2;
+        private int maxInFlight = 32;
         private int maxMessages = 10;
         private Duration waitTime = Duration.ofSeconds(1);
         private Duration visibilityTimeout = Duration.ofSeconds(30);
@@ -162,6 +173,14 @@ public class MessageRelayProperties {
 
         public void setQueueUrl(String queueUrl) {
             this.queueUrl = queueUrl;
+        }
+
+        public String getDeadLetterQueueUrl() {
+            return deadLetterQueueUrl;
+        }
+
+        public void setDeadLetterQueueUrl(String deadLetterQueueUrl) {
+            this.deadLetterQueueUrl = deadLetterQueueUrl;
         }
 
         public String getRegion() {
@@ -186,6 +205,14 @@ public class MessageRelayProperties {
 
         public void setConsumers(int consumers) {
             this.consumers = consumers;
+        }
+
+        public int getMaxInFlight() {
+            return maxInFlight;
+        }
+
+        public void setMaxInFlight(int maxInFlight) {
+            this.maxInFlight = maxInFlight;
         }
 
         public int getMaxMessages() {

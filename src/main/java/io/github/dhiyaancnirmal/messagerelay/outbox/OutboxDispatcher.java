@@ -2,10 +2,14 @@ package io.github.dhiyaancnirmal.messagerelay.outbox;
 
 import io.github.dhiyaancnirmal.messagerelay.config.MessageRelayProperties;
 import jakarta.annotation.PreDestroy;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +28,7 @@ public class OutboxDispatcher {
     private final String instanceId = UUID.randomUUID().toString();
     private volatile boolean running;
     private ExecutorService executor;
+    private final ExecutorService deliveryExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
     public OutboxDispatcher(
             OutboxClaimService claimService,
@@ -63,15 +68,44 @@ public class OutboxDispatcher {
                     Thread.sleep(properties.getOutbox().getPollDelay().toMillis());
                     continue;
                 }
-                for (OutboxEvent event : batch) {
-                    deliverOne(event);
-                }
+                deliverBatch(batch);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 return;
             } catch (Exception exception) {
                 log.warn("outbox dispatcher iteration failed: {}", exception.getMessage());
                 sleepAfterError();
+            }
+        }
+    }
+
+    /**
+     * Delivers a claimed batch one event at a time, or with up to {@code delivery-concurrency} webhook
+     * calls in flight on virtual threads. The worker claims its next batch only when this one is done.
+     */
+    private void deliverBatch(List<OutboxEvent> batch) throws InterruptedException {
+        int concurrency = properties.getOutbox().getDeliveryConcurrency();
+        if (concurrency <= 1 || batch.size() == 1) {
+            batch.forEach(this::deliverOne);
+            return;
+        }
+        Semaphore permits = new Semaphore(concurrency);
+        List<Future<?>> deliveries = new ArrayList<>(batch.size());
+        for (OutboxEvent event : batch) {
+            permits.acquire();
+            deliveries.add(deliveryExecutor.submit(() -> {
+                try {
+                    deliverOne(event);
+                } finally {
+                    permits.release();
+                }
+            }));
+        }
+        for (Future<?> delivery : deliveries) {
+            try {
+                delivery.get();
+            } catch (ExecutionException exception) {
+                log.warn("delivery task failed: {}", exception.getMessage());
             }
         }
     }
@@ -95,6 +129,7 @@ public class OutboxDispatcher {
     @PreDestroy
     public void stop() {
         running = false;
+        deliveryExecutor.shutdownNow();
         if (executor != null) {
             executor.shutdownNow();
             try {

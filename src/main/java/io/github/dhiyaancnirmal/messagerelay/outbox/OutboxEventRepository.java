@@ -46,6 +46,23 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
             @Param("workerId") String workerId,
             @Param("now") Instant now);
 
+    /**
+     * Returns a row stuck in PUBLISHED (its SQS message was dead-lettered) to PENDING so the relay
+     * publishes it again at once. Rows that were delivered or already retried are left alone.
+     */
+    @Modifying
+    @Query("""
+            update OutboxEvent e
+            set e.status = io.github.dhiyaancnirmal.messagerelay.outbox.OutboxStatus.PENDING,
+                e.nextAttemptAt = :now,
+                e.claimedBy = null,
+                e.claimedAt = null,
+                e.updatedAt = :now
+            where e.id = :id
+              and e.status = io.github.dhiyaancnirmal.messagerelay.outbox.OutboxStatus.PUBLISHED
+            """)
+    int requeuePublished(@Param("id") UUID id, @Param("now") Instant now);
+
     long countByStatus(OutboxStatus status);
 
     List<OutboxEvent> findByMessageIdOrderByCreatedAt(UUID messageId);

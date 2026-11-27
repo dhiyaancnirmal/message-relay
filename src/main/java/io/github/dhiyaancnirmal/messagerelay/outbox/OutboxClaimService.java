@@ -36,6 +36,11 @@ public class OutboxClaimService {
     }
 
     @Transactional
+    public boolean requeuePublished(UUID eventId) {
+        return outboxRepository.requeuePublished(eventId, Instant.now()) == 1;
+    }
+
+    @Transactional
     public int markPublished(Collection<UUID> eventIds, String workerId) {
         if (eventIds.isEmpty()) {
             return 0;

@@ -39,9 +39,10 @@ class OutboxDeliveryIntegrationTest extends OutboxIntegrationTestSupport {
         registry.add("message-relay.carrier.enabled", () -> "false");
         registry.add("message-relay.outbox.workers", () -> "1");
         registry.add("message-relay.outbox.batch-size", () -> "5");
+        registry.add("message-relay.outbox.delivery-concurrency", () -> "5");
         registry.add("message-relay.outbox.poll-delay", () -> "10ms");
         registry.add("message-relay.outbox.stale-claim-timeout", () -> "2s");
-        registry.add("message-relay.outbox.request-timeout", () -> "200ms");
+        registry.add("message-relay.outbox.request-timeout", () -> "1s");
         registry.add("message-relay.outbox.max-attempts", () -> "2");
         registry.add("message-relay.outbox.base-backoff", () -> "20ms");
         registry.add("message-relay.outbox.jitter-ratio", () -> "0");
@@ -105,5 +106,13 @@ class OutboxDeliveryIntegrationTest extends OutboxIntegrationTestSupport {
 
         await(() -> webhookServer.requests().size() == 1, Duration.ofSeconds(3));
         assertThat(webhookServer.requests().getFirst().header("X-MessageRelay-Event-Id")).isEqualTo(eventId);
+    }
+
+    @Test
+    void deliveryConcurrencyDeliversAClaimedBatchInParallel() {
+        Duration elapsed = deliverSlowWebhooks(20, Duration.ofMillis(200));
+
+        // One worker delivering 20 webhooks one at a time would need at least 4 s.
+        assertThat(elapsed).isLessThan(Duration.ofMillis(2500));
     }
 }
