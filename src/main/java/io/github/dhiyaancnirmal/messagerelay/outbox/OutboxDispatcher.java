@@ -37,7 +37,9 @@ public class OutboxDispatcher {
     @EventListener(ApplicationReadyEvent.class)
     public void start() {
         int workers = properties.getOutbox().getWorkers();
-        if (properties.getMode() == MessageRelayProperties.Mode.NAIVE || workers <= 0) {
+        if (properties.getMode() == MessageRelayProperties.Mode.NAIVE
+                || properties.getOutbox().getTransport() != MessageRelayProperties.Transport.DATABASE
+                || workers <= 0) {
             return;
         }
         running = true;

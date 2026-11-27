@@ -110,9 +110,10 @@ public class OutboxEventService {
     public OutboxStats stats() {
         long pending = outboxRepository.countByStatus(OutboxStatus.PENDING);
         long processing = outboxRepository.countByStatus(OutboxStatus.PROCESSING);
+        long published = outboxRepository.countByStatus(OutboxStatus.PUBLISHED);
         long delivered = outboxRepository.countByStatus(OutboxStatus.DELIVERED);
         long dead = deadLetterRepository.count();
-        return new OutboxStats(pending, processing, delivered, dead);
+        return new OutboxStats(pending, processing, published, delivered, dead);
     }
 
     private Instant nextAttempt(int attempts, Instant now) {
@@ -132,6 +133,6 @@ public class OutboxEventService {
         return now.plusMillis(delay);
     }
 
-    public record OutboxStats(long pending, long processing, long delivered, long dead) {
+    public record OutboxStats(long pending, long processing, long published, long delivered, long dead) {
     }
 }

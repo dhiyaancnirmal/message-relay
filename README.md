@@ -59,7 +59,7 @@ The important distinction is not only eventual delivery. Retries eventually reco
 
 ### Terraform validation
 
-Terraform is intentionally limited to LocalStack. Validation and apply succeeded against a localhost-only endpoint, creating 5 resources: an SQS webhook-events queue, an SQS dead-letter queue, an IAM role, an IAM policy, and a role-policy attachment. Evidence: [experiments/results/terraform-localstack.json](experiments/results/terraform-localstack.json).
+In its default workspace, Terraform targets LocalStack. Validation and apply succeeded against a localhost-only endpoint, creating 5 resources: an SQS webhook-events queue, an SQS dead-letter queue, an IAM role, an IAM policy, and a role-policy attachment. Evidence: [experiments/results/terraform-localstack.json](experiments/results/terraform-localstack.json).
 
 ## Architecture
 
@@ -95,6 +95,7 @@ Key design decisions:
 - **Idempotency is a database contract.** The `(account_id, idempotency_key)` pair is unique. Replaying the same key and request body returns the original message. Reusing the key with a different body returns `409 Conflict`.
 - **State and outbox writes are atomic.** The API does not publish directly after commit, so a crash cannot create a committed message without its webhook event.
 - **Competing consumers are safe.** Dispatcher workers claim rows using PostgreSQL row locks with `FOR UPDATE SKIP LOCKED`, so workers do not process the same row concurrently.
+- **SQS is an optional transport, not the source of truth.** With `message-relay.outbox.transport=sqs`, relay workers claim outbox rows, publish their event IDs to SQS, and mark them `PUBLISHED`. SQS consumers load each event from PostgreSQL, deliver it, record the outcome, and only then delete the SQS message. Retries, dead letters and replay stay in PostgreSQL. A crash before the delete makes SQS redeliver the message after its visibility timeout. A crash before the `PUBLISHED` mark makes the relay publish the event again once the claim goes stale. Either way delivery stays at least once. SQS moves a message that is received 5 times without being deleted to the dead-letter queue, and the relay republishes any row left `PUBLISHED` longer than `published-stale-timeout` (5 minutes by default).
 - **Delivery is at least once.** A crash after receiver processing but before the delivery commit can produce a duplicate. Stable event IDs make dedupe possible.
 - **Webhooks are signed.** Receivers use the timestamp and HMAC-SHA256 signature to authenticate the exact request body and reject replayed or tampered payloads.
 - **Failures are isolated.** Exponential backoff with jitter spaces retries. Per-endpoint circuit breakers stop known-bad endpoints from consuming shared worker capacity.
@@ -134,7 +135,15 @@ mvn verify
 docker compose config
 ```
 
-Integration tests use Testcontainers and require a working Docker daemon.
+Integration tests use Testcontainers and require a working Docker daemon. `SqsOutboxDeliveryIntegrationTest` runs the SQS transport against LocalStack.
+
+To deliver through SQS, set the transport and queue. The AWS SDK default chains supply credentials and region (for example an EC2 instance role); `MESSAGERELAY_OUTBOX_SQS_ENDPOINT` points the client at LocalStack instead.
+
+```sh
+MESSAGERELAY_OUTBOX_TRANSPORT=sqs \
+MESSAGERELAY_OUTBOX_SQS_QUEUEURL=<webhook_events_queue_url from terraform output> \
+mvn spring-boot:run
+```
 
 ## Reproduce the measurements
 
@@ -149,7 +158,9 @@ python3 experiments/run_failure_experiment.py --messages 60 --endpoints 10
 
 Scripts write stable top-level summaries in `experiments/results/` and verbose receiver/application logs in `experiments/results/raw/`. Raw artifacts for the published runs are committed; new experiment output is ignored unless explicitly added.
 
-Validate the LocalStack-only Terraform configuration:
+To keep a run's output apart from the committed results, set `MESSAGE_RELAY_RESULTS_DIR` to a directory relative to the repository root, such as `experiments/results/aws-2026-11-27`. With `MESSAGERELAY_OUTBOX_TRANSPORT=sqs` and the SQS variables above, the crash and performance scripts run the app on the SQS transport. Each results file records the transport.
+
+Validate the Terraform configuration against LocalStack:
 
 ```sh
 docker compose --profile localstack up -d localstack
@@ -160,4 +171,12 @@ terraform -chdir=terraform output
 docker compose --profile localstack down
 ```
 
-The provider endpoint is constrained by variable validation to localhost so this configuration cannot accidentally target real AWS.
+In the default workspace, variable validation restricts the provider endpoint to localhost, so it cannot reach real AWS by accident. Only the `aws` workspace uses real AWS endpoints and the default credential chain, with its own state under `terraform/terraform.tfstate.d/aws/`. With `create_instance=true` it also creates one measurement host: an EC2 instance with the service role attached, a key pair, and a security group that allows SSH from a single /32. Every resource is tagged `Project=message-relay`.
+
+```sh
+terraform -chdir=terraform workspace new aws
+terraform -chdir=terraform apply -var-file=aws.tfvars \
+  -var "ssh_public_key=$(cat <operator key>.pub)" -var "ssh_ingress_cidr=<operator IP>/32"
+terraform -chdir=terraform destroy -var-file=aws.tfvars \
+  -var "ssh_public_key=$(cat <operator key>.pub)" -var "ssh_ingress_cidr=<operator IP>/32"
+```

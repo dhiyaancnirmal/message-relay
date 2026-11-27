@@ -41,7 +41,16 @@ public class MessageRelayProperties {
         NAIVE
     }
 
+    public enum Transport {
+        /** Dispatcher workers claim outbox rows and call webhooks directly. */
+        DATABASE,
+        /** Relay workers publish outbox event IDs to SQS; consumers receive them and call webhooks. */
+        SQS
+    }
+
     public static class Outbox {
+        private Transport transport = Transport.DATABASE;
+        private final Sqs sqs = new Sqs();
         private int workers = 2;
         private int batchSize = 10;
         private Duration pollDelay = Duration.ofMillis(25);
@@ -51,6 +60,18 @@ public class MessageRelayProperties {
         private Duration baseBackoff = Duration.ofMillis(100);
         private Duration maxBackoff = Duration.ofSeconds(5);
         private double jitterRatio = 0.25;
+
+        public Transport getTransport() {
+            return transport;
+        }
+
+        public void setTransport(Transport transport) {
+            this.transport = transport;
+        }
+
+        public Sqs getSqs() {
+            return sqs;
+        }
 
         public int getWorkers() {
             return workers;
@@ -122,6 +143,81 @@ public class MessageRelayProperties {
 
         public void setJitterRatio(double jitterRatio) {
             this.jitterRatio = jitterRatio;
+        }
+    }
+
+    public static class Sqs {
+        private String queueUrl;
+        private String region;
+        private String endpoint;
+        private int consumers = 2;
+        private int maxMessages = 10;
+        private Duration waitTime = Duration.ofSeconds(1);
+        private Duration visibilityTimeout = Duration.ofSeconds(30);
+        private Duration publishedStaleTimeout = Duration.ofMinutes(5);
+
+        public String getQueueUrl() {
+            return queueUrl;
+        }
+
+        public void setQueueUrl(String queueUrl) {
+            this.queueUrl = queueUrl;
+        }
+
+        public String getRegion() {
+            return region;
+        }
+
+        public void setRegion(String region) {
+            this.region = region;
+        }
+
+        public String getEndpoint() {
+            return endpoint;
+        }
+
+        public void setEndpoint(String endpoint) {
+            this.endpoint = endpoint;
+        }
+
+        public int getConsumers() {
+            return consumers;
+        }
+
+        public void setConsumers(int consumers) {
+            this.consumers = consumers;
+        }
+
+        public int getMaxMessages() {
+            return maxMessages;
+        }
+
+        public void setMaxMessages(int maxMessages) {
+            this.maxMessages = maxMessages;
+        }
+
+        public Duration getWaitTime() {
+            return waitTime;
+        }
+
+        public void setWaitTime(Duration waitTime) {
+            this.waitTime = waitTime;
+        }
+
+        public Duration getVisibilityTimeout() {
+            return visibilityTimeout;
+        }
+
+        public void setVisibilityTimeout(Duration visibilityTimeout) {
+            this.visibilityTimeout = visibilityTimeout;
+        }
+
+        public Duration getPublishedStaleTimeout() {
+            return publishedStaleTimeout;
+        }
+
+        public void setPublishedStaleTimeout(Duration publishedStaleTimeout) {
+            this.publishedStaleTimeout = publishedStaleTimeout;
         }
     }
 

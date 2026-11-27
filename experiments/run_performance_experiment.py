@@ -149,7 +149,7 @@ def main() -> int:
                 metrics = extract_metrics(summary)
                 scenarios[mode] = {
                     **metrics,
-                    "k6SummaryFile": f"experiments/results/{summary_path.name}",
+                    "k6SummaryFile": str(summary_path.relative_to(ROOT)),
                     "vus": args.vus,
                     "duration": args.duration,
                     "warmup": args.warmup,

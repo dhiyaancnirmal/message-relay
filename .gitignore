@@ -31,3 +31,4 @@ experiments/results/raw/*
 terraform/.terraform/
 terraform/terraform.tfstate*
 crashme/
+terraform/terraform.tfstate.d/

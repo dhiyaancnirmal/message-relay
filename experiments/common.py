@@ -14,7 +14,9 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS_DIR = ROOT / "experiments" / "results"
+# MESSAGE_RELAY_RESULTS_DIR (relative to the repository root) keeps runs such as the AWS one
+# apart from the committed local results.
+RESULTS_DIR = ROOT / os.environ.get("MESSAGE_RELAY_RESULTS_DIR", "experiments/results")
 RAW_DIR = RESULTS_DIR / "raw"
 DB_NAME = "message_relay"
 DB_USER = "message_relay"
@@ -227,7 +229,7 @@ def wait_for_outbox_drain(api_base: str, timeout_seconds: float) -> dict:
     last = None
     while time.monotonic() < deadline:
         last = outbox_stats(api_base)
-        if last["pending"] == 0 and last["processing"] == 0:
+        if last["pending"] == 0 and last["processing"] == 0 and last.get("published", 0) == 0:
             return last
         time.sleep(0.2)
     raise TimeoutError(f"outbox did not drain; final stats {last}")
@@ -284,6 +286,8 @@ def hardware_context(java_bin: str) -> dict:
     ).stdout.strip()
     return {
         "capturedAt": datetime.now(timezone.utc).isoformat(),
+        "outboxTransport": os.environ.get("MESSAGERELAY_OUTBOX_TRANSPORT", "database"),
+        "ec2": ec2_context(),
         "os": f"{platform.system()} {platform.release()}",
         "machine": platform.machine(),
         "cpuModel": cpu_model,
@@ -295,6 +299,31 @@ def hardware_context(java_bin: str) -> dict:
         "gitCommit": subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, stdout=subprocess.PIPE, text=True
         ).stdout.strip(),
+    }
+
+
+def ec2_context() -> dict | None:
+    """Instance identity from IMDSv2 when MESSAGE_RELAY_EC2=1; None elsewhere."""
+    if os.environ.get("MESSAGE_RELAY_EC2") != "1":
+        return None
+    base = "http://169.254.169.254/latest"
+    token_request = Request(
+        base + "/api/token",
+        method="PUT",
+        headers={"X-aws-ec2-metadata-token-ttl-seconds": "300"},
+    )
+    with urlopen(token_request, timeout=2) as response:
+        token = response.read().decode()
+
+    def metadata(path: str) -> str:
+        with urlopen(Request(base + "/meta-data/" + path, headers={"X-aws-ec2-metadata-token": token}), timeout=2) as response:
+            return response.read().decode()
+
+    return {
+        "region": metadata("placement/region"),
+        "availabilityZone": metadata("placement/availability-zone"),
+        "instanceType": metadata("instance-type"),
+        "amiId": metadata("ami-id"),
     }
 
 

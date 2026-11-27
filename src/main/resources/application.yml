@@ -18,6 +18,15 @@ server:
 message-relay:
   mode: outbox
   outbox:
+    # database: dispatchers call webhooks directly. sqs: relays publish event IDs to
+    # message-relay.outbox.sqs.queue-url and SQS consumers call webhooks.
+    transport: database
+    sqs:
+      consumers: 2
+      max-messages: 10
+      wait-time: 1s
+      visibility-timeout: 30s
+      published-stale-timeout: 5m
     workers: 2
     batch-size: 10
     poll-delay: 25ms
