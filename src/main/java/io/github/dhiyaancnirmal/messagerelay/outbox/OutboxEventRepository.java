@@ -46,7 +46,11 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
             @Param("workerId") String workerId,
             @Param("now") Instant now);
 
-    /** Records a batch of successful deliveries with one statement; matches {@link OutboxEvent#markDelivered}. */
+    /**
+     * Records one successful delivery with a single statement, without loading the row; matches
+     * {@link OutboxEvent#markDelivered}. Only a row this worker still holds changes, so a row reclaimed
+     * after a stale claim keeps its new owner.
+     */
     @Modifying
     @Query("""
             update OutboxEvent e
@@ -56,9 +60,14 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
                 e.claimedAt = null,
                 e.lastError = null,
                 e.updatedAt = :now
-            where e.id in :ids
+            where e.id = :id
+              and e.status = io.github.dhiyaancnirmal.messagerelay.outbox.OutboxStatus.PROCESSING
+              and e.claimedBy = :workerId
             """)
-    int markDelivered(@Param("ids") Collection<UUID> ids, @Param("now") Instant now);
+    int markClaimedDelivered(
+            @Param("id") UUID id,
+            @Param("workerId") String workerId,
+            @Param("now") Instant now);
 
     /**
      * Returns a row stuck in PUBLISHED (its SQS message was dead-lettered) to PENDING so the relay

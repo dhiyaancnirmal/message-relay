@@ -1,6 +1,6 @@
 {
   "acceptedMessages": 400,
-  "duplicateDeliveries": 512,
+  "duplicateDeliveries": 131,
   "duplicatesAfterReceiverDedupe": 0,
   "experiment": "crash-correctness",
   "finalOutboxStats": {
@@ -12,13 +12,13 @@
   },
   "finalSqsQueues": null,
   "hardwareAfter": {
-    "capturedAt": "2026-11-27T21:01:26.702893+00:00",
+    "capturedAt": "2026-11-27T21:30:28.300865+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
+    "gitCommit": "1151ef743fb7e35bc928f7f8800209278e42901b",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 3.27001953125,
+    "loadAverage1m": 3.9501953125,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -28,13 +28,13 @@
     "sqsSettings": {}
   },
   "hardwareBefore": {
-    "capturedAt": "2026-11-27T20:55:20.408371+00:00",
+    "capturedAt": "2026-11-27T21:24:33.546733+00:00",
     "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
     "dockerServerVersion": "26.1.5+dfsg1",
     "ec2": null,
-    "gitCommit": "10ea9dc2bce3384f14bc546e10c953e23c1c9af6",
+    "gitCommit": "1151ef743fb7e35bc928f7f8800209278e42901b",
     "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-    "loadAverage1m": 6.9375,
+    "loadAverage1m": 7.58251953125,
     "logicalCores": 4,
     "machine": "x86_64",
     "memoryTotalKiB": 14225896,
@@ -54,11 +54,11 @@
     "receiverLogsBeforeResponding": true,
     "receiverResponseDelayMs": 50
   },
-  "rawReceiverLogSha256": "7bf4c7b0f9bb12a4401f69894c452ce22969a29db250ca9267399e2b1f8f0676",
-  "runId": "20261127T205520Z",
-  "runtimeSeconds": 366.307,
+  "rawReceiverLogSha256": "d279cfb0f424c820dab892a25f9fdc467ef89af412b7d5f8053a8b32b2b3c9d5",
+  "runId": "20261127T212433Z",
+  "runtimeSeconds": 354.748,
   "sqsQueuesAfterAppStopped": null,
   "truncatedOrMalformedPayloads": 0,
   "uniqueEventIdsAtReceiver": 400,
-  "webhookDeliveriesAtReceiver": 912
+  "webhookDeliveriesAtReceiver": 531
 }

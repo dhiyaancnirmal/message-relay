@@ -52,8 +52,8 @@ public class WebhookDeliveryService {
 
     /**
      * Sends one webhook. Records a failure, retry or circuit-breaker deferral itself, and returns true
-     * on success, leaving the caller to record the delivery (so a batch can record all of its
-     * successes with one update).
+     * on success, leaving the caller to record the delivery (the dispatcher records it with one
+     * update guarded by its claim).
      */
     public boolean attempt(OutboxEvent event, WebhookEndpoint endpoint) {
         if (endpoint == null || !endpoint.isEnabled()) {

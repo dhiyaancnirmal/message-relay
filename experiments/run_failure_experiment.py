@@ -144,6 +144,8 @@ def main() -> int:
                 env = {
                     "MESSAGERELAY_OUTBOX_WORKERS": "4",
                     "MESSAGERELAY_OUTBOX_BATCHSIZE": "20",
+                    # The whole batch in flight at once, so a batch of 250 ms timeouts fits the 2 s stale claim.
+                    "MESSAGERELAY_OUTBOX_DELIVERYCONCURRENCY": "20",
                     "MESSAGERELAY_OUTBOX_POLLDELAY": "5ms",
                     "MESSAGERELAY_OUTBOX_STALECLAIMTIMEOUT": "2s",
                     "MESSAGERELAY_OUTBOX_REQUESTTIMEOUT": "250ms",

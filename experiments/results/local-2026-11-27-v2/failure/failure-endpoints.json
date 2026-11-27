@@ -1,0 +1,226 @@
+{
+  "comparisons": {
+    "p10": {
+      "attemptSuccessRateDeltaOnMinusOff": 0.2865622224016797,
+      "healthyP50ReductionPercent": 53.076809147812675,
+      "healthyP99ReductionPercent": 67.16142115127296
+    },
+    "p30": {
+      "attemptSuccessRateDeltaOnMinusOff": 0.45252383932844886,
+      "healthyP50ReductionPercent": 70.40071541788862,
+      "healthyP99ReductionPercent": 69.91393578553767
+    }
+  },
+  "experiment": "delivery-under-endpoint-failure",
+  "hardwareAfter": {
+    "capturedAt": "2026-11-27T21:31:21.613301+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "ec2": null,
+    "gitCommit": "1151ef743fb7e35bc928f7f8800209278e42901b",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 5.1640625,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "hardwareBefore": {
+    "capturedAt": "2026-11-27T21:30:28.645044+00:00",
+    "cpuModel": "AMD Ryzen 3 3200G with Radeon Vega Graphics",
+    "dockerServerVersion": "26.1.5+dfsg1",
+    "ec2": null,
+    "gitCommit": "1151ef743fb7e35bc928f7f8800209278e42901b",
+    "javaVersion": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+    "loadAverage1m": 3.9501953125,
+    "logicalCores": 4,
+    "machine": "x86_64",
+    "memoryTotalKiB": 14225896,
+    "os": "Linux 6.12.118+deb13-amd64",
+    "outboxTransport": "database",
+    "sqsQueueName": null,
+    "sqsSettings": {}
+  },
+  "method": {
+    "eventTypeMeasured": "message.accepted",
+    "failureModel": "designated endpoints return 500 immediately or hold the request past the client timeout during a fixed outage, then recover",
+    "healthyTimeToDeliver": "first valid successful receiver receipt per event, measured from event createdAt in the signed payload"
+  },
+  "runId": "20261127T213028Z",
+  "runtimeSeconds": 52.971,
+  "scenarios": {
+    "p10-circuit-off": {
+      "attemptSuccessRate": 0.6970443349753694,
+      "config": {
+        "badEndpointCount": 1,
+        "badEndpointsFailFast": [],
+        "badEndpointsTimingOut": [
+          "ep0"
+        ],
+        "circuitBreakerEnabled": false,
+        "endpointCount": 10,
+        "failureDurationMs": 3000,
+        "failurePercent": 10,
+        "failureTimeoutMs": 400,
+        "messages": 60
+      },
+      "drained": true,
+      "endpointAttempts": 812,
+      "eventualEventSuccessRate": 0.9433333333333334,
+      "finalOutboxStats": {
+        "dead": 34,
+        "delivered": 566,
+        "pending": 0,
+        "processing": 0,
+        "published": 0
+      },
+      "healthyEventSuccessRate": 1.0,
+      "healthyEventsDelivered": 540,
+      "healthyTimeToDeliverMs": {
+        "max": 1828.077,
+        "p50": 952.009,
+        "p99": 1783.174,
+        "samples": 540
+      },
+      "immediateFailureAttempts": 0,
+      "rawReceiverLogSha256": "030e836209eb41f2537dccbb1d63739164b77676c8071c3f7994ebb86a4be295",
+      "scenarioRuntimeSeconds": 11.972,
+      "sendSeconds": 1.398,
+      "successfulEndpointAttempts": 566,
+      "timeoutAttempts": 246,
+      "uniqueEventsDelivered": 566
+    },
+    "p10-circuit-on": {
+      "attemptSuccessRate": 0.9836065573770492,
+      "config": {
+        "badEndpointCount": 1,
+        "badEndpointsFailFast": [],
+        "badEndpointsTimingOut": [
+          "ep0"
+        ],
+        "circuitBreakerEnabled": true,
+        "endpointCount": 10,
+        "failureDurationMs": 3000,
+        "failurePercent": 10,
+        "failureTimeoutMs": 400,
+        "messages": 60
+      },
+      "drained": true,
+      "endpointAttempts": 610,
+      "eventualEventSuccessRate": 1.0,
+      "finalOutboxStats": {
+        "dead": 0,
+        "delivered": 600,
+        "pending": 0,
+        "processing": 0,
+        "published": 0
+      },
+      "healthyEventSuccessRate": 1.0,
+      "healthyEventsDelivered": 540,
+      "healthyTimeToDeliverMs": {
+        "max": 606.149,
+        "p50": 446.713,
+        "p99": 585.569,
+        "samples": 540
+      },
+      "immediateFailureAttempts": 0,
+      "rawReceiverLogSha256": "7530037d1dcee408ae818afb10142bab0b1413aaf28cf5ef4579756dcffcb75f",
+      "scenarioRuntimeSeconds": 12.943,
+      "sendSeconds": 1.695,
+      "successfulEndpointAttempts": 600,
+      "timeoutAttempts": 10,
+      "uniqueEventsDelivered": 600
+    },
+    "p30-circuit-off": {
+      "attemptSuccessRate": 0.5028901734104047,
+      "config": {
+        "badEndpointCount": 3,
+        "badEndpointsFailFast": [
+          "ep2"
+        ],
+        "badEndpointsTimingOut": [
+          "ep0",
+          "ep1"
+        ],
+        "circuitBreakerEnabled": false,
+        "endpointCount": 10,
+        "failureDurationMs": 3000,
+        "failurePercent": 30,
+        "failureTimeoutMs": 400,
+        "messages": 60
+      },
+      "drained": true,
+      "endpointAttempts": 1038,
+      "eventualEventSuccessRate": 0.87,
+      "finalOutboxStats": {
+        "dead": 78,
+        "delivered": 522,
+        "pending": 0,
+        "processing": 0,
+        "published": 0
+      },
+      "healthyEventSuccessRate": 1.0,
+      "healthyEventsDelivered": 420,
+      "healthyTimeToDeliverMs": {
+        "max": 2473.224,
+        "p50": 1769.036,
+        "p99": 2466.2980000000002,
+        "samples": 420
+      },
+      "immediateFailureAttempts": 192,
+      "rawReceiverLogSha256": "4c81fa72edb697c9b91deea28decb98b417fd6402cebfdac268211ade8f20f90",
+      "scenarioRuntimeSeconds": 12.834,
+      "sendSeconds": 1.243,
+      "successfulEndpointAttempts": 522,
+      "timeoutAttempts": 324,
+      "uniqueEventsDelivered": 522
+    },
+    "p30-circuit-on": {
+      "attemptSuccessRate": 0.9554140127388535,
+      "config": {
+        "badEndpointCount": 3,
+        "badEndpointsFailFast": [
+          "ep2"
+        ],
+        "badEndpointsTimingOut": [
+          "ep0",
+          "ep1"
+        ],
+        "circuitBreakerEnabled": true,
+        "endpointCount": 10,
+        "failureDurationMs": 3000,
+        "failurePercent": 30,
+        "failureTimeoutMs": 400,
+        "messages": 60
+      },
+      "drained": true,
+      "endpointAttempts": 628,
+      "eventualEventSuccessRate": 1.0,
+      "finalOutboxStats": {
+        "dead": 0,
+        "delivered": 600,
+        "pending": 0,
+        "processing": 0,
+        "published": 0
+      },
+      "healthyEventSuccessRate": 1.0,
+      "healthyEventsDelivered": 420,
+      "healthyTimeToDeliverMs": {
+        "max": 745.2729999999999,
+        "p50": 523.6220000000001,
+        "p99": 742.0120000000001,
+        "samples": 420
+      },
+      "immediateFailureAttempts": 10,
+      "rawReceiverLogSha256": "53f73506b815cc55c96da588a824f75d49d3c56d55d103bc251b434fdfeffdad",
+      "scenarioRuntimeSeconds": 12.601,
+      "sendSeconds": 1.587,
+      "successfulEndpointAttempts": 600,
+      "timeoutAttempts": 18,
+      "uniqueEventsDelivered": 600
+    }
+  }
+}

@@ -9,7 +9,6 @@ import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookEndpointRepository;
 import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookPayloadFactory;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -64,10 +63,8 @@ public class OutboxEventService {
     }
 
     @Transactional
-    public void markDelivered(Collection<UUID> eventIds) {
-        if (!eventIds.isEmpty()) {
-            outboxRepository.markDelivered(eventIds, Instant.now());
-        }
+    public void markClaimedDelivered(UUID eventId, String workerId) {
+        outboxRepository.markClaimedDelivered(eventId, workerId, Instant.now());
     }
 
     @Transactional

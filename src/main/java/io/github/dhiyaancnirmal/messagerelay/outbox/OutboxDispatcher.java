@@ -3,8 +3,8 @@ package io.github.dhiyaancnirmal.messagerelay.outbox;
 import io.github.dhiyaancnirmal.messagerelay.config.MessageRelayProperties;
 import io.github.dhiyaancnirmal.messagerelay.webhook.WebhookEndpoint;
 import jakarta.annotation.PreDestroy;
+import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,6 +43,31 @@ public class OutboxDispatcher {
         this.deliveryService = deliveryService;
         this.outboxEventService = outboxEventService;
         this.properties = properties;
+        requireClaimToOutlastBatch(properties);
+    }
+
+    /**
+     * A claimed batch's rows stay PROCESSING until the whole batch is recorded. If the slowest possible
+     * batch (every webhook timing out, in waves of {@code delivery-concurrency}) could outlast
+     * {@code stale-claim-timeout}, another worker would reclaim and redeliver rows that already
+     * succeeded. Startup fails unless the timeout covers that batch twice over.
+     */
+    static void requireClaimToOutlastBatch(MessageRelayProperties properties) {
+        MessageRelayProperties.Outbox outbox = properties.getOutbox();
+        if (properties.getMode() == MessageRelayProperties.Mode.NAIVE
+                || outbox.getTransport() != MessageRelayProperties.Transport.DATABASE
+                || outbox.getWorkers() <= 0) {
+            return;
+        }
+        int concurrency = Math.max(1, outbox.getDeliveryConcurrency());
+        int waves = (outbox.getBatchSize() + concurrency - 1) / concurrency;
+        Duration slowestBatch = outbox.getRequestTimeout().multipliedBy(waves);
+        if (outbox.getStaleClaimTimeout().compareTo(slowestBatch.multipliedBy(2)) < 0) {
+            throw new IllegalStateException("message-relay.outbox.stale-claim-timeout (" + outbox.getStaleClaimTimeout()
+                    + ") must be at least twice the slowest batch: " + waves + " waves of "
+                    + "message-relay.outbox.request-timeout (" + outbox.getRequestTimeout() + ") for batch-size "
+                    + outbox.getBatchSize() + " at delivery-concurrency " + concurrency);
+        }
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -74,7 +99,7 @@ public class OutboxDispatcher {
                     Thread.sleep(properties.getOutbox().getPollDelay().toMillis());
                     continue;
                 }
-                deliverBatch(batch);
+                deliverBatch(batch, workerId);
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
                 return;
@@ -87,52 +112,46 @@ public class OutboxDispatcher {
 
     /**
      * Delivers a claimed batch one event at a time, or with up to {@code delivery-concurrency} webhook
-     * calls in flight on virtual threads, then records all of its successes with one update. The
-     * worker claims its next batch only when this one is done.
+     * calls in flight on virtual threads. The worker claims its next batch only when this one is done.
      *
-     * <p>The endpoints are loaded once per batch and the successes recorded together, because the
-     * dispatcher shares the connection pool and CPU with the API: per-event lookups and commits let
-     * request threads crowd delivery out under load. A crash before the update leaves the batch to be
-     * reclaimed and delivered again, so delivery stays at least once.
+     * <p>The dispatcher shares the connection pool and CPU with the API, and per-event lookups let
+     * request threads crowd delivery out under load. So the batch's endpoints are loaded with one
+     * query, and each success is recorded as soon as its webhook returns with one guarded update
+     * that doesn't load the row. Recording each success at once, not at the end of the batch, keeps
+     * a crash from replaying deliveries that already finished.
      */
-    private void deliverBatch(List<OutboxEvent> batch) throws InterruptedException {
+    private void deliverBatch(List<OutboxEvent> batch, String workerId) throws InterruptedException {
         Map<UUID, WebhookEndpoint> endpoints = deliveryService.endpointsFor(batch);
-        List<UUID> delivered = Collections.synchronizedList(new ArrayList<>(batch.size()));
         int concurrency = properties.getOutbox().getDeliveryConcurrency();
         if (concurrency <= 1 || batch.size() == 1) {
-            batch.forEach(event -> attempt(event, endpoints, delivered));
-        } else {
-            Semaphore permits = new Semaphore(concurrency);
-            List<Future<?>> deliveries = new ArrayList<>(batch.size());
-            for (OutboxEvent event : batch) {
-                permits.acquire();
-                deliveries.add(deliveryExecutor.submit(() -> {
-                    try {
-                        attempt(event, endpoints, delivered);
-                    } finally {
-                        permits.release();
-                    }
-                }));
-            }
-            for (Future<?> delivery : deliveries) {
-                try {
-                    delivery.get();
-                } catch (ExecutionException exception) {
-                    log.warn("delivery task failed: {}", exception.getMessage());
-                }
-            }
+            batch.forEach(event -> deliverOne(event, endpoints, workerId));
+            return;
         }
-        try {
-            outboxEventService.markDelivered(delivered);
-        } catch (Exception exception) {
-            log.warn("recording {} deliveries failed; they will be redelivered: {}", delivered.size(), exception.getMessage());
+        Semaphore permits = new Semaphore(concurrency);
+        List<Future<?>> deliveries = new ArrayList<>(batch.size());
+        for (OutboxEvent event : batch) {
+            permits.acquire();
+            deliveries.add(deliveryExecutor.submit(() -> {
+                try {
+                    deliverOne(event, endpoints, workerId);
+                } finally {
+                    permits.release();
+                }
+            }));
+        }
+        for (Future<?> delivery : deliveries) {
+            try {
+                delivery.get();
+            } catch (ExecutionException exception) {
+                log.warn("delivery task failed: {}", exception.getMessage());
+            }
         }
     }
 
-    private void attempt(OutboxEvent event, Map<UUID, WebhookEndpoint> endpoints, List<UUID> delivered) {
+    private void deliverOne(OutboxEvent event, Map<UUID, WebhookEndpoint> endpoints, String workerId) {
         try {
             if (deliveryService.attempt(event, endpoints.get(event.getEndpointId()))) {
-                delivered.add(event.getId());
+                outboxEventService.markClaimedDelivered(event.getId(), workerId);
             }
         } catch (Exception exception) {
             log.warn("delivery bookkeeping failed for event {}: {}", event.getId(), exception.getMessage());

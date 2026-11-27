@@ -52,7 +52,7 @@ public class MessageRelayProperties {
         private Transport transport = Transport.DATABASE;
         private final Sqs sqs = new Sqs();
         private int workers = 2;
-        private int deliveryConcurrency = 1;
+        private int deliveryConcurrency = 10;
         private int batchSize = 10;
         private Duration pollDelay = Duration.ofMillis(25);
         private Duration staleClaimTimeout = Duration.ofSeconds(5);

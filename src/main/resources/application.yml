@@ -30,8 +30,10 @@ message-relay:
       visibility-timeout: 30s
       published-stale-timeout: 5m
     workers: 2
-    # Webhook calls each database dispatcher worker makes at once from its claimed batch.
-    delivery-concurrency: 1
+    # Webhook calls each database dispatcher worker makes at once from its claimed batch. Startup
+    # requires stale-claim-timeout to be at least twice the slowest batch:
+    # ceil(batch-size / delivery-concurrency) x request-timeout.
+    delivery-concurrency: 10
     batch-size: 10
     poll-delay: 25ms
     stale-claim-timeout: 5s
