@@ -132,7 +132,9 @@ def main() -> int:
                 app_port = free_port()
                 app_log = RAW_DIR / f"performance-{mode}-{run_id}.log"
                 env = {
-                    "MESSAGERELAY_OUTBOX_WORKERS": "4",
+                    # 8 claim workers: on the 4-vCPU AWS host, 4 left delivery short of the API's CPU share
+                    # at 12 VUs; 8 kept the backlog flat (experiments/results/aws-2026-11-27-v2).
+                    "MESSAGERELAY_OUTBOX_WORKERS": "8",
                     "MESSAGERELAY_OUTBOX_BATCHSIZE": "20",
                     "MESSAGERELAY_OUTBOX_POLLDELAY": "5ms",
                     "MESSAGERELAY_OUTBOX_STALECLAIMTIMEOUT": "2s",
@@ -141,7 +143,7 @@ def main() -> int:
                     "MESSAGERELAY_OUTBOX_BASEBACKOFF": "20ms",
                     "MESSAGERELAY_OUTBOX_JITTERRATIO": "0.1",
                     "MESSAGERELAY_CIRCUITBREAKER_ENABLED": "true",
-                    # Both transports may keep 64 webhook calls in flight: 4 workers x 16, or 64 across SQS pollers.
+                    # Delivery concurrency: up to 8 workers x 16 webhook calls, or 64 across the SQS pollers.
                     "MESSAGERELAY_OUTBOX_DELIVERYCONCURRENCY": "16",
                     "MESSAGERELAY_OUTBOX_SQS_CONSUMERS": "4",
                     "MESSAGERELAY_OUTBOX_SQS_MAXINFLIGHT": "64",
